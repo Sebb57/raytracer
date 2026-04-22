@@ -57,7 +57,7 @@ int main(void)
 
     directLights.push_back(std::make_unique<RayTracer::DirectLight>(
         1.0,
-        RayTracer::Color(255, 210, 170, 255, RayTracer::PLAIN),
+        RayTracer::Color(255, 210, 170, 255),
         Math::Point3D(5.0, 5.0, 2.0)
     ));
 
