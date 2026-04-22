@@ -8,6 +8,7 @@
 #include "RayTracer/Lights.hpp"
 #include "Math/Vector3D.hpp"
 #include "RayTracer/Color.hpp"
+#include "RayTracer/Ray.hpp"
 
 RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit)
 {

@@ -12,11 +12,12 @@
 #include "Math/Point3D.hpp"
 #include "Math/Vector3D.hpp"
 #include "RayTracer/Color.hpp"
-#include "RayTracer/Ray.hpp"
 #include <memory>
 #include <vector>
 
 namespace RayTracer {
+
+struct HitRecord;
 
 class ILight {
     public:

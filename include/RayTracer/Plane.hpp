@@ -13,6 +13,7 @@
 #include "Math/Vector3D.hpp"
 #include "RayTracer/AShape.hpp"
 #include "RayTracer/Color.hpp"
+#include "RayTracer/Ray.hpp"
 #include <cmath>
 
 namespace RayTracer {

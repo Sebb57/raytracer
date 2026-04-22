@@ -9,9 +9,10 @@
 #ifndef ISHAPE_HPP_
     #define ISHAPE_HPP_
 
-#include "RayTracer/Ray.hpp"
-
 namespace RayTracer {
+
+class Ray;
+struct HitRecord;
 
 class IShape {
     public:
