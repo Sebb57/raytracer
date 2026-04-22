@@ -7,6 +7,7 @@
 
 #include "Math.hpp"
 #include "RayTracer.hpp"
+#include "RayTracer/Color.hpp"
 #include <cmath>
 #include <iostream>
 #include <SFML/Graphics.hpp>
@@ -31,29 +32,29 @@ int main(void)
 
     scene.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(-1.2, 0.0, -3.0),
-        RayTracer::Color(255, 140, 120, 255),
+        RayTracer::Color(255, 140, 120, 255, RayTracer::PLAIN),
         0.7
     ));
     scene.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(0.0, -0.3, -4.3),
-        RayTracer::Color(120, 180, 255, 255),
+        RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
         0.7
     ));
     scene.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(0.0, 2.6, -4.3),
-        RayTracer::Color(255, 0, 255, 255),
+        RayTracer::Color(255, 0, 255, 255, RayTracer::PLAIN),
         2.0
     ));
     scene.push_back(std::make_unique<RayTracer::Plane>(
         Math::Point3D(0.0, -1.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        RayTracer::Color(220, 215, 200, 255)
+        RayTracer::Color(220, 215, 200, 255, RayTracer::PLAIN)
     ));
 
     lights.push_back(std::make_unique<RayTracer::DirectLight>(
         Math::Point3D(5.0, 5.0, 2.0),
         1.0,
-        RayTracer::Color(255, 210, 170, 255)
+        RayTracer::Color(255, 210, 170, 255, RayTracer::PLAIN)
     ));
 
     sf::Image image;
