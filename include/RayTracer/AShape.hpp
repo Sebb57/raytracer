@@ -23,6 +23,7 @@ class AShape : public IShape {
         AShape() : _color(255, 255, 255, 255) {}
         AShape(const Math::Point3D& origin, const Color& color) : _origin(origin), _color(color) {}
         virtual ~AShape() = default;
+        virtual void translate(Math::Vector3D vec);
 };
 
 }

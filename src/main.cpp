@@ -55,7 +55,8 @@ int main(void)
         1.0,
         RayTracer::Color(255, 210, 170, 255)
     ));
-
+    scene[0]->translate(Math::Vector3D(0.5, 0.5, 0.5));
+    
     sf::Image image;
     image.create(width, height, sf::Color::Black);
     for (int y = 0; y < height; y++) {
