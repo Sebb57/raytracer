@@ -32,7 +32,7 @@ int main(void)
     scene.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(-1.2, 0.0, -3.0),
         RayTracer::Color(255, 140, 120, 255),
-        0.7
+        Math::Vector3D(1.3, 0.7, 0.6)
     ));
     scene.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(0.0, -0.3, -4.3),
