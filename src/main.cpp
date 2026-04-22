@@ -13,6 +13,7 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/System.hpp>
 #include <SFML/Window.hpp>
+#include <memory>
 
 int main(void)
 {
@@ -26,9 +27,9 @@ int main(void)
         80.0,
         static_cast<double>(width) / static_cast<double>(height)
     );
-    RayTracer::AmbientLight ambient(0.22, RayTracer::Color(170, 190, 255, 255));
     std::vector<std::unique_ptr<RayTracer::IShape>> scene;
-    std::vector<std::unique_ptr<RayTracer::DirectLight>> lights;
+    std::vector<std::unique_ptr<RayTracer::ILight>> directLights;
+    std::vector<std::unique_ptr<RayTracer::ILight>> ambiantLights;
 
     scene.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(-1.2, 0.0, -3.0),
@@ -40,21 +41,26 @@ int main(void)
         RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
         0.7
     ));
-    scene.push_back(std::make_unique<RayTracer::Sphere>(
-        Math::Point3D(0.0, 2.6, -4.3),
-        RayTracer::Color(255, 0, 255, 255, RayTracer::PLAIN),
-        2.0
-    ));
+    // scene.push_back(std::make_unique<RayTracer::Sphere>(
+    //     Math::Point3D(0.0, 2.6, -4.3),
+    //     RayTracer::Color(255, 0, 255, 255, RayTracer::PLAIN),
+    //     2.0
+    // ));
     scene.push_back(std::make_unique<RayTracer::Plane>(
         Math::Point3D(0.0, -1.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
         RayTracer::Color(220, 215, 200, 255, RayTracer::PLAIN)
     ));
 
-    lights.push_back(std::make_unique<RayTracer::DirectLight>(
-        Math::Point3D(5.0, 5.0, 2.0),
+
+    directLights.push_back(std::make_unique<RayTracer::DirectLight>(
         1.0,
-        RayTracer::Color(255, 210, 170, 255, RayTracer::PLAIN)
+        RayTracer::Color(255, 210, 170, 255, RayTracer::PLAIN),
+        Math::Point3D(5.0, 5.0, 2.0)
+    ));
+    ambiantLights.push_back(std::make_unique<RayTracer::AmbientLight>(
+        0.22,
+        RayTracer::Color(170, 190, 255, 255)
     ));
 
     sf::Image image;
@@ -79,11 +85,15 @@ int main(void)
             }
             if (!hitSomething)
                 continue;
-            RayTracer::Color color = ambient.shade(closest, lights);
+            RayTracer::Color color;
+            for (auto& ambiant : ambiantLights)
+                color += ambiant->compute(closest);
+            for (auto& direct : directLights)
+                color += direct->compute(closest);
 
             image.setPixel(
                 x,
-                height - y - 1,
+                y,
                 sf::Color(std::clamp(color.r, 0., 255.), std::clamp(color.g, 0., 255.), std::clamp(color.b, 0., 255.), color.a )
             );
         }
