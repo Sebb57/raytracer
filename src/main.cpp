@@ -5,27 +5,23 @@
 ** main.cpp
 */
 
+#include "Graphics/SFML.hpp"
 #include "Math.hpp"
 #include "RayTracer.hpp"
 #include <cmath>
 #include <iostream>
-#include <SFML/Graphics.hpp>
-#include <SFML/System.hpp>
-#include <SFML/Window.hpp>
 
 int main(void)
 {
-    const int width = 800;
-    const int height = 800;
-    sf::RenderWindow window(sf::VideoMode(width, height), "Raytracer");
+    RayTracer::SFML sfml("Raytracer");
 
     RayTracer::Camera cam(
         Math::Point3D(0.0, 0.2, 1.5),
         Math::Vector3D(-6.0, 18.0, 0.0),
         80.0,
-        static_cast<double>(width) / static_cast<double>(height)
+        static_cast<double>(sfml.getWidth()) / static_cast<double>(sfml.getHeight())
     );
-    RayTracer::AmbientLight ambient(0.22, RayTracer::Color(170, 190, 255, 255));
+    RayTracer::AmbientLight ambient(0.22, RayTracer::Color(255, 255, 255, 255));
     std::vector<std::unique_ptr<RayTracer::IShape>> scene;
     std::vector<std::unique_ptr<RayTracer::DirectLight>> lights;
 
@@ -47,7 +43,7 @@ int main(void)
     scene.push_back(std::make_unique<RayTracer::Plane>(
         Math::Point3D(0.0, -1.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        RayTracer::Color(220, 215, 200, 255)
+        RayTracer::Color(255, 255, 255, 255)
     ));
 
     lights.push_back(std::make_unique<RayTracer::DirectLight>(
@@ -56,12 +52,10 @@ int main(void)
         RayTracer::Color(255, 210, 170, 255)
     ));
 
-    sf::Image image;
-    image.create(width, height, sf::Color::Black);
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
-            double u = static_cast<double>(x) / static_cast<double>(width - 1);
-            double v = static_cast<double>(y) / static_cast<double>(height - 1);
+    for (unsigned int y = 0; y < sfml.getHeight(); y++) {
+        for (unsigned int x = 0; x < sfml.getWidth(); x++) {
+            double u = static_cast<double>(x) / static_cast<double>(sfml.getWidth() - 1);
+            double v = static_cast<double>(y) / static_cast<double>(sfml.getHeight() - 1);
             RayTracer::Ray ray = cam.ray(u, v);
             RayTracer::HitRecord closest;
             double closestT = 1e30;
@@ -80,25 +74,22 @@ int main(void)
                 continue;
             RayTracer::Color color = ambient.shade(closest, lights);
 
-            image.setPixel(
-                x,
-                height - y - 1,
-                sf::Color(std::clamp(color.r, 0., 255.), std::clamp(color.g, 0., 255.), std::clamp(color.b, 0., 255.), color.a )
-            );
+            sfml.drawPixel(x, y, color);
         }
     }
-    sf::Texture texture;
-    texture.loadFromImage(image);
-    sf::Sprite sprite(texture);
-    while (window.isOpen()) {
-        sf::Event event;
 
-        while (window.pollEvent(event))
-            if (event.type == sf::Event::Closed || (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Q))
-                window.close();
-        window.clear();
-        window.draw(sprite);
-        window.display();
+    while (sfml.isOpen()) {
+        RayTracer::Event event;
+
+        while (sfml.pollEvent(event)) {
+            if (event.type == RayTracer::Event::Type::Closed || (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Escape)) {
+                sfml.close();
+                break;
+            }
+            if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S)
+                sfml.savePPM("tkt");
+        }
+        sfml.display();
     }
     return 0;
 }

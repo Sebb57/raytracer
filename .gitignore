@@ -1,6 +1,7 @@
 build/
 *.so
 raytracer
+screenshots/
 
 *.o
 *.ghc

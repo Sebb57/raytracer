@@ -22,12 +22,13 @@ find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 # )
 
 # set_target_properties(raytracer_sphere PROPERTIES
-#     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+#     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/plugins
 # )
 
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/raytracer.cpp
+    src/Graphics/SFML.cpp
     src/Math/Vector3D.cpp
     src/Math/Point3D.cpp
     src/RayTracer/Color.cpp

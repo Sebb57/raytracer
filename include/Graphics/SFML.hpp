@@ -1,0 +1,47 @@
+/*
+** EPITECH PROJECT, 2026
+** Raytracer
+** File description:
+** SFML.hpp
+*/
+
+#pragma once
+#ifndef SFML_HPP_
+    #define SFML_HPP_
+
+#include "Graphics/AGraphic.hpp"
+#include "RayTracer/Color.hpp"
+#include <memory>
+#include <string>
+#include <SFML/Graphics.hpp>
+#include <SFML/System.hpp>
+#include <SFML/Window.hpp>
+
+    #define SFML_CHAR_SIZE 20
+
+namespace RayTracer {
+
+class SFML : public AGraphic {
+    std::unique_ptr<sf::RenderWindow> _window;
+    std::unique_ptr<sf::Font> _font;
+    std::unique_ptr<sf::Text> _text;
+    std::unique_ptr<sf::Image> _renderImage;
+
+    public:
+        SFML(std::string title);
+        ~SFML() = default;
+
+        virtual void drawPixel(double x, double y, Color color) final;
+        virtual void display() final;
+        virtual bool isOpen() const final;
+        virtual void close() final;
+        virtual bool pollEvent(Event& event) final;
+        virtual void savePPM(std::filesystem::path fileStem) final;
+
+        virtual unsigned int getWidth() const final;
+        virtual unsigned int getHeight() const final;
+};
+
+}
+
+#endif /* SFML_HPP_ */
