@@ -22,7 +22,7 @@ class Engine {
     std::unique_ptr<IGraphic> _graphic;
     std::unique_ptr<Camera> _camera;
     std::vector<std::unique_ptr<IShape>> _shapes;
-    std::vector<std::unique_ptr<DirectLight>> _lights; // TODO: change to ILight when merge is done
+    std::vector<std::unique_ptr<ILight>> _lights;
 
     public:
         Engine();
