@@ -10,6 +10,7 @@
 #include "RayTracer/Lights.hpp"
 #include "RayTracer/Plane.hpp"
 #include "RayTracer/Sphere.hpp"
+#include "constants.hpp"
 #include <limits>
 #include <memory>
 
@@ -32,7 +33,7 @@ RayTracer::Engine::Engine()
     ));
     this->_shapes.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(1.0, -0, -3.0),
-        RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
+        RayTracer::Color(0, 0, 255, 255, RayTracer::PLAIN),
         0.7
     ));
     this->_shapes.push_back(std::make_unique<RayTracer::Sphere>(
@@ -53,8 +54,8 @@ RayTracer::Engine::Engine()
     ));
 
     this->_lights.push_back(std::make_unique<RayTracer::AmbientLight>(
-        0.22,
-        RayTracer::Color(170, 190, 255, 255)
+        1,
+        RayTracer::Color(0, 0, 255, 255)
     ));
 }
 
@@ -66,7 +67,7 @@ void RayTracer::Engine::start()
             double v = static_cast<double>(y) / static_cast<double>(this->_graphic->getHeight() - 1);
 
             RayTracer::Ray ray = this->_camera->ray(u, v);
-            RayTracer::Color color = ray.traceRay(this->_shapes, this->_lights, 4);
+            RayTracer::Color color = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
 
             this->_graphic->drawPixel(x, y, color);
         }
