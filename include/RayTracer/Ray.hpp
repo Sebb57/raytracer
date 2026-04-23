@@ -29,7 +29,7 @@ struct HitRecord {
 
 class Ray {
     Math::Vector3D reflect(const Math::Vector3D &v, const Math::Vector3D &n) { return v - n * (2.0 * v.dot(n)); }
-    RayTracer::Color computeLights(const RayTracer::HitRecord &hit, const std::vector<std::unique_ptr<RayTracer::ILight>> &directLights, const std::vector<std::unique_ptr<RayTracer::ILight>> &ambiantLights);
+    RayTracer::Color computeLights(const RayTracer::HitRecord &hit, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights);
 
     public:
         Math::Point3D origin;
@@ -40,7 +40,7 @@ class Ray {
         ~Ray() = default;
 
         Math::Point3D at(double t) const { return this->origin + (this->direction * t); }
-        RayTracer::Color traceRay(const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &directLights, const std::vector<std::unique_ptr<RayTracer::ILight>> &ambiantLights, int depth);
+        RayTracer::Color traceRay(const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth);
 
 };
 

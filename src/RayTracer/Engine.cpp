@@ -27,48 +27,46 @@ RayTracer::Engine::Engine()
     // TODO: remove this when file parser is done
     this->_shapes.push_back(std::make_unique<RayTracer::Sphere>(
         Math::Point3D(-1.2, 0.0, -3.0),
-        RayTracer::Color(255, 140, 120, 255),
+        RayTracer::Color(255, 140, 120, 255, RayTracer::MIRROR),
         0.7
     ));
     this->_shapes.push_back(std::make_unique<RayTracer::Sphere>(
-        Math::Point3D(0.0, -0.3, -4.3),
-        RayTracer::Color(120, 180, 255, 255),
+        Math::Point3D(1.0, -0, -3.0),
+        RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
         0.7
     ));
     this->_shapes.push_back(std::make_unique<RayTracer::Sphere>(
-        Math::Point3D(0.0, 2.6, -4.3),
-        RayTracer::Color(255, 0, 255, 255, MaterialType::PLAIN),
-        2.0
+        Math::Point3D(-3.0, 0, -3.0),
+        RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
+        0.7
     ));
     this->_shapes.push_back(std::make_unique<RayTracer::Plane>(
         Math::Point3D(0.0, -1.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        RayTracer::Color(255, 255, 255, 255)
+        RayTracer::Color(25, 219, 55, 255, RayTracer::PLAIN)
     ));
 
     this->_lights.push_back(std::make_unique<RayTracer::DirectLight>(
         1,
-        RayTracer::Color(255, 210, 170, 255),
+        RayTracer::Color(255, 210, 170, 255, MaterialType::MIRROR),
         Math::Point3D(5.0, 5.0, 2.0)
     ));
 
     this->_lights.push_back(std::make_unique<RayTracer::AmbientLight>(
-        0.0,
+        0.22,
         RayTracer::Color(170, 190, 255, 255)
     ));
 }
 
 void RayTracer::Engine::start()
 {
-    RayTracer::AmbientLight ambient(0.22, RayTracer::Color(255, 255, 255, 255));
-
     for (unsigned int y = 0; y < this->_graphic->getHeight(); y++) {
         for (unsigned int x = 0; x < this->_graphic->getWidth(); x++) {
             double u = static_cast<double>(x) / static_cast<double>(this->_graphic->getWidth() - 1);
             double v = static_cast<double>(y) / static_cast<double>(this->_graphic->getHeight() - 1);
 
             RayTracer::Ray ray = this->_camera->ray(u, v);
-            RayTracer::Color color = ray.traceRay(this->_shapes, this->_lights, this->_lights, 4);
+            RayTracer::Color color = ray.traceRay(this->_shapes, this->_lights, 4);
 
             this->_graphic->drawPixel(x, y, color);
         }
