@@ -23,7 +23,6 @@ class Engine {
     std::unique_ptr<Camera> _camera;
     std::vector<std::unique_ptr<IShape>> _shapes;
     std::vector<std::unique_ptr<DirectLight>> _lights; // TODO: change to ILight when merge is done
-    std::unique_ptr<AmbientLight> _ambient; // TODO: remove this when above is done
 
     public:
         Engine();
