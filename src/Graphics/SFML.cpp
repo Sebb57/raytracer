@@ -1,0 +1,125 @@
+/*
+** EPITECH PROJECT, 2026
+** Raytracer
+** File description:
+** SFML.cpp
+*/
+
+#include "Graphics/SFML.hpp"
+#include <fstream>
+#include <memory>
+
+namespace {
+
+RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
+{
+    switch (key) {
+        case sf::Keyboard::Escape:
+            return RayTracer::Event::Key::Escape;
+        case sf::Keyboard::S:
+            return RayTracer::Event::Key::S;
+        default:
+            return RayTracer::Event::Key::Unknown;
+    }
+}
+
+}
+
+RayTracer::SFML::SFML(std::string title)
+{
+    this->_window = std::make_unique<sf::RenderWindow>(sf::VideoMode(800, 800), title);
+    this->_font = std::make_unique<sf::Font>();
+    this->_text = std::make_unique<sf::Text>();
+
+    sf::Vector2u windowSize = this->_window->getSize();
+    this->_renderImage = std::make_unique<sf::Image>();
+    this->_renderImage->create(windowSize.x, windowSize.y, sf::Color::Black);
+
+    if (!this->_font->loadFromFile(FONT_PATH))
+        throw FontLoadFailed();
+    this->_text->setFont(*this->_font);
+    this->_text->setCharacterSize(SFML_CHAR_SIZE);
+    this->_text->setFillColor(sf::Color::Black);
+}
+
+void RayTracer::SFML::drawPixel(double x, double y, Color color)
+{
+    this->_renderImage->setPixel(x, y, sf::Color(std::clamp(color.r, 0., 255.), std::clamp(color.g, 0., 255.), std::clamp(color.b, 0., 255.), color.a));
+}
+
+void RayTracer::SFML::display()
+{
+    this->_window->clear();
+    sf::Texture texture;
+    texture.loadFromImage(*this->_renderImage);
+    sf::Sprite sprite(texture);
+    this->_window->draw(sprite);
+    this->_window->display();
+}
+
+bool RayTracer::SFML::isOpen() const
+{
+    return this->_window->isOpen();
+}
+
+void RayTracer::SFML::savePPM(std::filesystem::path fileStem)
+{
+    sf::Vector2u size = this->_renderImage->getSize();
+    const sf::Uint8* pixels = this->_renderImage->getPixelsPtr();
+
+    std::filesystem::create_directory(PPM_DIR);
+    if (!std::filesystem::exists(PPM_DIR))
+        if (!std::filesystem::create_directory(PPM_DIR))
+            throw FileSaveFailed();
+    std::ofstream file(PPM_DIR / (fileStem.string() + ".ppm"), std::ios::binary);
+    if (!file)
+        throw FileSaveFailed();
+
+    file << "P6\n" << size.x << " " << size.y << "\n255\n";
+
+    for (unsigned int i = 0; i < size.x * size.y; ++i) {
+        file.put(pixels[i*4 + 0]);
+        file.put(pixels[i*4 + 1]);
+        file.put(pixels[i*4 + 2]);
+    }
+}
+
+void RayTracer::SFML::close()
+{
+    this->_window->close();
+}
+
+bool RayTracer::SFML::pollEvent(Event& event)
+{
+    sf::Event sfEvent;
+
+    event = {};
+    if (!this->_window->pollEvent(sfEvent))
+        return false;
+    switch (sfEvent.type) {
+        case sf::Event::Closed:
+            event.type = Event::Type::Closed;
+            break;
+        case sf::Event::KeyPressed:
+            event.type = Event::Type::KeyPressed;
+            event.key = convertKey(sfEvent.key.code);
+            break;
+        case sf::Event::KeyReleased:
+            event.type = Event::Type::KeyReleased;
+            event.key = convertKey(sfEvent.key.code);
+            break;
+        default:
+            break;
+    }
+    return true;
+}
+
+unsigned int RayTracer::SFML::getWidth() const
+{
+    return this->_window->getSize().x;
+}
+
+unsigned int RayTracer::SFML::getHeight() const
+{
+    return this->_window->getSize().y;
+}

@@ -16,5 +16,6 @@
 #include "RayTracer/Ray.hpp"
 #include "RayTracer/Rectangle3D.hpp"
 #include "RayTracer/Sphere.hpp"
+#include "RayTracer/Cylinder.hpp"
 
 #endif /* MATH_HPP_ */

@@ -11,13 +11,21 @@
 
 namespace RayTracer {
 
+enum MaterialType {
+    PLAIN = 1,
+    MIRROR = 2
+};
+
 struct Color {
     double r = 0;
     double g = 0;
     double b = 0;
     double a = 255;
 
+    int material = PLAIN;
+
     Color() = default;
+    Color(double r, double g, double b, double a, MaterialType material);
     Color(double r, double g, double b, double a);
     ~Color() = default;
 
