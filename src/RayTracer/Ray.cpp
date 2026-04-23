@@ -14,12 +14,12 @@
 RayTracer::Ray::Ray(Math::Point3D origin, Math::Vector3D direction) : origin(origin), direction(direction.normalize())
 {}
 
-RayTracer::Color RayTracer::Ray::computeLights(const RayTracer::HitRecord &hit, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights)
+RayTracer::Color RayTracer::Ray::computeLights(const RayTracer::HitRecord &hit, const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights)
 {
     RayTracer::Color color;
 
     for (const auto &light : lights)
-        color += light->compute(hit);
+        color += light->compute(hit, scene);
     return color;
 }
 
@@ -42,7 +42,7 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
     if (!hitSomething)
         return RayTracer::Color(82, 205, 217, 255, RayTracer::PLAIN);
 
-    RayTracer::Color local = this->computeLights(closest, lights);
+    RayTracer::Color local = this->computeLights(closest, scene, lights);
 
     if (closest.color.material == RayTracer::MIRROR) {
         Math::Vector3D n = closest.normal.normalize();

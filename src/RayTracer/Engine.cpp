@@ -50,7 +50,8 @@ RayTracer::Engine::Engine()
     this->_lights.push_back(std::make_unique<RayTracer::DirectLight>(
         1,
         RayTracer::Color(255, 210, 170, 255, MaterialType::MIRROR),
-        Math::Point3D(5.0, 5.0, 2.0)
+        Math::Point3D(5.0, 5.0, 2.0),
+        1.1
     ));
 
     this->_lights.push_back(std::make_unique<RayTracer::AmbientLight>(

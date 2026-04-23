@@ -22,7 +22,7 @@ double Math::Vector3D::dot(const Vector3D other) const noexcept
     return this->x * other.x + this->y * other.y + this->z * other.z;
 }
 
-Math::Vector3D Math::Vector3D::normalize()
+Math::Vector3D Math::Vector3D::normalize() const
 {
     double len = this->length();
 

@@ -18,12 +18,13 @@
 namespace RayTracer {
 
 struct HitRecord;
+class IShape;
 
 class ILight {
     public:
         ILight() = default;
         virtual ~ILight() = default;
-        virtual Color compute(const HitRecord& hit) = 0;    
+        virtual Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const = 0;
 };
 
 class ALight : public ILight {
@@ -37,17 +38,19 @@ class ALight : public ILight {
 
 class DirectLight : public ALight {
     Math::Point3D _pos;
-    public:
-        DirectLight(double intensity, const Color& color, Math::Point3D pos) : ALight(intensity, color), _pos(pos) {}
+    double _radius;
 
-        Color compute(const HitRecord& hit) final;
+    public:
+        DirectLight(double intensity, const Color& color, Math::Point3D pos, double radius) : ALight(intensity, color), _pos(pos), _radius(radius) {}
+
+        Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const final;
 };
 
 class AmbientLight : public ALight {
     public:
         AmbientLight(double intensity, const Color& color) : ALight(intensity, color) {}
 
-        Color compute(const HitRecord& hit) final;
+        Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const final;
 };
 
 }

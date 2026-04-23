@@ -6,12 +6,15 @@
 */
 
 #include "RayTracer/Lights.hpp"
+#include "RayTracer/IShape.hpp"
 #include "Math/Vector3D.hpp"
 #include "RayTracer/Color.hpp"
 #include "RayTracer/Ray.hpp"
+#include <cmath>
 
-RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit)
+RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
+    (void) scene;
     Math::Vector3D L = this->_pos - hit.point;
     double len = L.length();
 
@@ -25,8 +28,9 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit)
     return RayTracer::Color::mixColor(hit.color, this->_color) * (this->_intensity * nDotL);
 }
 
-RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit)
+RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
+    (void)scene;
     Color color = RayTracer::Color::mixColor(hit.color, this->_color) * this->_intensity;
 
     // for (const auto& light : lights)
