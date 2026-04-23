@@ -2,7 +2,9 @@ build/
 *.so
 raytracer
 .cache
+screenshots/
 
+vgcore*
 *.o
 *.ghc
 *.out
