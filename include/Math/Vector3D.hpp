@@ -39,7 +39,7 @@ class Vector3D {
 
         double length() const noexcept;
         double dot(const Vector3D other) const noexcept;
-        Vector3D normalize();
+        Vector3D normalize() const;
         Vector3D rotateX(double angle);
         Vector3D rotateY(double angle);
         Vector3D rotateZ(double angle);

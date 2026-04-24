@@ -9,8 +9,7 @@
     #define CYLINDER_HPP
 
     #include "RayTracer/AShape.hpp"
-    #include "Math/Point3D.hpp"
-    #include "Math/Vector3D.hpp"
+    #include "RayTracer/Ray.hpp"
     #include "RayTracer/Color.hpp"
 
     namespace RayTracer {
