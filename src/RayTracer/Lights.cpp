@@ -14,28 +14,39 @@
 
 RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
-    Math::Vector3D L = this->_pos - hit.point;
-    double len = L.length();
+    int samples = 16;
+    RayTracer::Color result(0, 0, 0, 255);
 
-    if (len == 0.0)
-        return RayTracer::Color(0.0, 0.0, 0.0, 255);
-    L /= len;
-    double nDotL = hit.normal.dot(L);
-    if (nDotL < 0.0)
-        nDotL = 0.0;
+    for (int i = 0; i < samples; i++) {
+        Math::Vector3D lightSample;
+        Math::Vector3D L = Math::Vector3D(lightSample.x - hit.point.x, lightSample.y - hit.point.y, lightSample.z - hit.point.z);
 
-    Ray shadowRay;
-    shadowRay.origin = hit.point + hit.normal * 1e-4;
-    shadowRay.direction = L;
-    for (auto& shape : scene) {
-        HitRecord shadowHit;
-        if (shape->hits(shadowRay, shadowHit)) {
-            if (shadowHit.t > 0.0 && shadowHit.t < len) {
-                return RayTracer::Color(0, 0, 0, 255);
+        double len = L.length();
+        L /= len;
+
+        double nDotL = std::max(0.0, hit.normal.dot(L));
+
+        Ray shadowRay;
+        shadowRay.origin = hit.point + hit.normal * 1e-4;
+        shadowRay.direction = L;
+
+        bool occluded = false;
+        for (auto& shape : scene) {
+            HitRecord shadowHit;
+            if (shape->hits(shadowRay, shadowHit)) {
+                if (shadowHit.t > 0.0 && shadowHit.t < len) {
+                    occluded = true;
+                    break;
+                }
             }
         }
+        if (!occluded)
+            result += RayTracer::Color::mixColor(hit.color, this->_color) * (this->_intensity * nDotL);
     }
-    return RayTracer::Color::mixColor(hit.color, this->_color) * (this->_intensity * nDotL);
+    result.r /= samples;
+    result.g /= samples;
+    result.b /= samples;
+    return result;
 }
 
 RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const

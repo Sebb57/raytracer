@@ -55,7 +55,7 @@ RayTracer::Engine::Engine()
     ));
 
     this->_lights.push_back(std::make_unique<RayTracer::AmbientLight>(
-        1,
+        0.22,
         RayTracer::Color(0, 0, 255, 255)
     ));
 }
