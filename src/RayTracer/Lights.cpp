@@ -28,7 +28,7 @@ Math::Vector3D randomInSphere()
 
 RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
-    int samples = 254;
+    int samples = 50;
     RayTracer::Color result(0, 0, 0, 255);
     const double radius = this->_radius;
 
