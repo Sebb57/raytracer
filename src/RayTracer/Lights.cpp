@@ -16,10 +16,11 @@
 Math::Vector3D randomInSphere() 
 { 
     double x, y, z; 
+    std::linear_congruential_engine<uint32_t, 1664525u, 1013904223u, 0> lce;
     do { 
-        x = (double)rand() / RAND_MAX * 2.0 - 1.0; 
-        y = (double)rand() / RAND_MAX * 2.0 - 1.0; 
-        z = (double)rand() / RAND_MAX * 2.0 - 1.0; 
+        x = (double)lce() / RAND_MAX * 2.0 - 1.0; 
+        y = (double)lce() / RAND_MAX * 2.0 - 1.0; 
+        z = (double)lce() / RAND_MAX * 2.0 - 1.0; 
     } while (x*x + y*y + z*z > 1.0);
     return Math::Vector3D(x, y, z);
 }
