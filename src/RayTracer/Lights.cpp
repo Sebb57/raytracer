@@ -14,7 +14,6 @@
 
 RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
-    (void) scene;
     Math::Vector3D L = this->_pos - hit.point;
     double len = L.length();
 
@@ -22,18 +21,25 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
         return RayTracer::Color(0.0, 0.0, 0.0, 255);
     L /= len;
     double nDotL = hit.normal.dot(L);
-
     if (nDotL < 0.0)
         nDotL = 0.0;
+
+    Ray shadowRay;
+    shadowRay.origin = hit.point + hit.normal * 1e-4;
+    shadowRay.direction = L;
+    for (auto& shape : scene) {
+        HitRecord shadowHit;
+        if (shape->hits(shadowRay, shadowHit)) {
+            if (shadowHit.t > 0.0 && shadowHit.t < len) {
+                return RayTracer::Color(0, 0, 0, 255);
+            }
+        }
+    }
     return RayTracer::Color::mixColor(hit.color, this->_color) * (this->_intensity * nDotL);
 }
 
 RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
     (void)scene;
-    Color color = RayTracer::Color::mixColor(hit.color, this->_color) * this->_intensity;
-
-    // for (const auto& light : lights)
-    //     color += RayTracer::Color::mixColor(hit.color, light->color) * light->compute(hit);
-    return color;
+    return RayTracer::Color::mixColor(hit.color, this->_color) * this->_intensity;
 }
