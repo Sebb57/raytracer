@@ -11,8 +11,7 @@
 #include "RayTracer/Plane.hpp"
 #include "RayTracer/Sphere.hpp"
 #include "constants.hpp"
-#include <limits>
-#include <memory>
+#include "RayTracer/ThreadPool.hpp"
 
 RayTracer::Engine::Engine()
 {
@@ -62,15 +61,17 @@ RayTracer::Engine::Engine()
 
 void RayTracer::Engine::start()
 {
+    ThreadPool pool;
     for (unsigned int y = 0; y < this->_graphic->getHeight(); y++) {
         for (unsigned int x = 0; x < this->_graphic->getWidth(); x++) {
             double u = static_cast<double>(x) / static_cast<double>(this->_graphic->getWidth() - 1);
             double v = static_cast<double>(y) / static_cast<double>(this->_graphic->getHeight() - 1);
 
             RayTracer::Ray ray = this->_camera->ray(u, v);
-            RayTracer::Color color = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
-
-            this->_graphic->drawPixel(x, y, color);
+            pool.enqueue([&]() {
+                RayTracer::Color color = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
+                this->_graphic->drawPixel(x, y, color);
+            });
         }
     }
 }
