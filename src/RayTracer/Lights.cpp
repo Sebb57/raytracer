@@ -11,30 +11,46 @@
 #include "RayTracer/Color.hpp"
 #include "RayTracer/Ray.hpp"
 #include <cmath>
+#include <random>
+
+Math::Vector3D randomInSphere() 
+{ 
+    double x, y, z; 
+    do { 
+        x = (double)rand() / RAND_MAX * 2.0 - 1.0; 
+        y = (double)rand() / RAND_MAX * 2.0 - 1.0; 
+        z = (double)rand() / RAND_MAX * 2.0 - 1.0; 
+    } while (x*x + y*y + z*z > 1.0);
+    return Math::Vector3D(x, y, z);
+}
 
 RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
-    int samples = 16;
+    int samples = 254;
     RayTracer::Color result(0, 0, 0, 255);
+    const double radius = this->_radius;
 
     for (int i = 0; i < samples; i++) {
-        Math::Vector3D lightSample;
-        Math::Vector3D L = Math::Vector3D(lightSample.x - hit.point.x, lightSample.y - hit.point.y, lightSample.z - hit.point.z);
+        Math::Vector3D randOffset = randomInSphere() * radius;
+        Math::Vector3D lightPos = Math::Vector3D(this->_pos.x + randOffset.x, this->_pos.y + randOffset.y, this->_pos.z + randOffset.z);
 
-        double len = L.length();
-        L /= len;
+        Math::Vector3D L = Math::Vector3D(lightPos.x - hit.point.x, lightPos.y - hit.point.y, lightPos.z - hit.point.z);
+        double distToLight = L.length();
+        L /= distToLight;
 
         double nDotL = std::max(0.0, hit.normal.dot(L));
+        if (nDotL <= 0.0)
+            continue;
 
         Ray shadowRay;
         shadowRay.origin = hit.point + hit.normal * 1e-4;
         shadowRay.direction = L;
 
         bool occluded = false;
-        for (auto& shape : scene) {
+        for (auto &shape : scene) {
             HitRecord shadowHit;
             if (shape->hits(shadowRay, shadowHit)) {
-                if (shadowHit.t > 0.0 && shadowHit.t < len) {
+                if (shadowHit.t > 0.0 && shadowHit.t < distToLight) {
                     occluded = true;
                     break;
                 }
@@ -46,6 +62,7 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
     result.r /= samples;
     result.g /= samples;
     result.b /= samples;
+
     return result;
 }
 
