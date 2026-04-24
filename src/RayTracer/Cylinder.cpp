@@ -22,7 +22,6 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
 
     HitRecord tempRec;
 
-    // ---------------- LATÉRAL ----------------
     Math::Vector3D d_perp = d - ca * d.dot(ca);
     Math::Vector3D oc_perp = oc - ca * oc.dot(ca);
 
@@ -65,7 +64,6 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
         }
     }
 
-    // ---------------- CAPS ----------------
     double denom = d.dot(ca);
 
     if (std::abs(denom) > 1e-8)
@@ -90,7 +88,6 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
             tempRec.t = t;
             tempRec.point = p;
 
-            // ✔️ même logique que sphère (pas de flip)
             tempRec.normal = ca * sign;
 
             tempRec.color = _color;
