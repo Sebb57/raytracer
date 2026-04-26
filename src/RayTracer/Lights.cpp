@@ -11,46 +11,66 @@
 #include "RayTracer/Color.hpp"
 #include "RayTracer/Ray.hpp"
 #include <cmath>
+#include <functional>
 #include <random>
+#include <thread>
+#include "constants.hpp"
+
+static std::linear_congruential_engine<uint32_t, 1664525u, 1013904223u, 0> OptimizedRand()
+{
+    uint32_t seed = std::hash<std::thread::id>{}(std::this_thread::get_id());
+
+    return std::linear_congruential_engine<uint32_t, 1664525u, 1013904223u, 0>(seed);
+}
 
 Math::Vector3D randomInSphere()
 {
-    static std::linear_congruential_engine<uint32_t, 1664525u, 1013904223u, 0> lce;
+    thread_local auto lce = OptimizedRand();
+    double invMax = 1.0 / lce.max();
     double x, y, z;
+
     do {
-        x = (double)lce() / (double)lce.max() * 2.0 - 1.0;
-        y = (double)lce() / (double)lce.max() * 2.0 - 1.0;
-        z = (double)lce() / (double)lce.max() * 2.0 - 1.0;
-    } while (x*x + y*y + z*z > 1.0);
+        x = (double)(lce()) * invMax * 2.0 - 1.0;
+        y = (double)(lce()) * invMax * 2.0 - 1.0;
+        z = (double)(lce()) * invMax * 2.0 - 1.0;
+    } while (x * x + y * y + z * z > 1.0);
 
     return Math::Vector3D(x, y, z);
 }
 
 RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
 {
-    int samples = 50;
-    RayTracer::Color result(0, 0, 0, 255);
-    const double radius = this->_radius;
+    const RayTracer::Color mixedColor = RayTracer::Color::mixColor(hit.color, this->_color);
+    const Math::Point3D shadowOrigin = hit.point + hit.normal * 1e-4;
+    double visibleLight = 0.0;
 
-    for (int i = 0; i < samples; i++) {
-        Math::Vector3D randOffset = randomInSphere() * radius;
-        Math::Vector3D lightPos = Math::Vector3D(this->_pos.x + randOffset.x, this->_pos.y + randOffset.y, this->_pos.z + randOffset.z);
+    for (int i = 0; i < LIGHTSAMPLES; i++) {
+        const Math::Vector3D randOffset = randomInSphere() * this->_radius;
+        const Math::Vector3D toLight(
+            this->_pos.x + randOffset.x - hit.point.x,
+            this->_pos.y + randOffset.y - hit.point.y,
+            this->_pos.z + randOffset.z - hit.point.z
+        );
+        const double distSquared = toLight.dot(toLight);
 
-        Math::Vector3D L = Math::Vector3D(lightPos.x - hit.point.x, lightPos.y - hit.point.y, lightPos.z - hit.point.z);
-        double distToLight = L.length();
-        L /= distToLight;
+        if (distSquared <= 0.0)
+            continue;
 
-        double nDotL = std::max(0.0, hit.normal.dot(L));
+        const double distToLight = std::sqrt(distSquared);
+        const Math::Vector3D lightDirection = toLight * (1.0 / distToLight);
+
+        const double nDotL = std::max(0.0, hit.normal.dot(lightDirection));
         if (nDotL <= 0.0)
             continue;
 
         Ray shadowRay;
-        shadowRay.origin = hit.point + hit.normal * 1e-4;
-        shadowRay.direction = L;
+        shadowRay.origin = shadowOrigin;
+        shadowRay.direction = lightDirection;
 
         bool occluded = false;
-        for (auto &shape : scene) {
+        for (const auto &shape : scene) {
             HitRecord shadowHit;
+
             if (shape->hits(shadowRay, shadowHit)) {
                 if (shadowHit.t > 0.0 && shadowHit.t < distToLight) {
                     occluded = true;
@@ -59,13 +79,10 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
             }
         }
         if (!occluded)
-            result += RayTracer::Color::mixColor(hit.color, this->_color) * (this->_intensity * nDotL);
+            visibleLight += nDotL;
     }
-    result.r /= samples;
-    result.g /= samples;
-    result.b /= samples;
 
-    return result;
+    return mixedColor * (this->_intensity * (visibleLight / LIGHTSAMPLES));
 }
 
 RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const

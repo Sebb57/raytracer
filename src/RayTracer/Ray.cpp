@@ -42,8 +42,6 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
     if (!hitSomething)
         return RayTracer::Color(82, 205, 217, 255, RayTracer::PLAIN);
 
-    RayTracer::Color local = this->computeLights(closest, scene, lights);
-
     if (closest.color.material == RayTracer::MIRROR) {
         Math::Vector3D n = closest.normal.normalize();
         Math::Vector3D d = this->direction.normalize();
@@ -52,5 +50,5 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
         RayTracer::Color reflected = reflRay.traceRay(scene, lights, depth - 1);
         return reflected;
     }
-    return local;
+    return this->computeLights(closest, scene, lights);
 }

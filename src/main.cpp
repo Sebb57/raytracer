@@ -8,6 +8,7 @@
 #include "Math.hpp"
 #include "RayTracer.hpp"
 #include "RayTracer/Color.hpp"
+#include <chrono>
 #include <cmath>
 #include <iostream>
 #include <algorithm>
@@ -26,7 +27,11 @@ int main(void)
     RayTracer::Engine engine;
 
     try {
+        auto start = std::chrono::high_resolution_clock::now();
         engine.start();
+        auto end = std::chrono::high_resolution_clock::now();
+        auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        std::cout << "time to render: " << duration.count() << std::endl;
         engine.display();
     }
     catch (const std::exception& e) {

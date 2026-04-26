@@ -12,6 +12,10 @@
 #include "RayTracer/Sphere.hpp"
 #include "constants.hpp"
 #include "RayTracer/ThreadPool.hpp"
+#include <algorithm>
+#include <atomic>
+#include <vector>
+
 
 RayTracer::Engine::Engine()
 {
@@ -21,7 +25,7 @@ RayTracer::Engine::Engine()
         Math::Point3D(0.0, 0.2, 1.5),
         Math::Vector3D(-6.0, 18.0, 0.0),
         80.0,
-        static_cast<double>(this->_graphic->getWidth()) / static_cast<double>(this->_graphic->getHeight())
+        this->_graphic->getWidth() / this->_graphic->getHeight()
     );
 
     // TODO: remove this when file parser is done
@@ -61,18 +65,55 @@ RayTracer::Engine::Engine()
 
 void RayTracer::Engine::start()
 {
-    ThreadPool pool;
-    for (unsigned int y = 0; y < this->_graphic->getHeight(); y++) {
-        for (unsigned int x = 0; x < this->_graphic->getWidth(); x++) {
-            double u = static_cast<double>(x) / static_cast<double>(this->_graphic->getWidth() - 1);
-            double v = static_cast<double>(y) / static_cast<double>(this->_graphic->getHeight() - 1);
+    int width = this->_graphic->getWidth();
+    int height = this->_graphic->getHeight();
 
-            RayTracer::Ray ray = this->_camera->ray(u, v);
-            pool.enqueue([&]() {
-                RayTracer::Color color = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
-                this->_graphic->drawPixel(x, y, color);
-            });
+    if (width == 0 || height == 0)
+        return;
+
+    ThreadPool pool;
+    double invWidth = width > 1 ? 1.0 / (width - 1) : 0.0;
+    double invHeight = height > 1 ? 1.0 / (height - 1) : 0.0;
+    std::vector<RayTracer::Color> colorsBuffer(width * height);
+    std::atomic<int> nextTile = 0;
+    int tilesX = (width + RENDER_TILE_SIZE - 1) * INV_RENDER_TILE_SIZE;
+    int tilesY = (height + RENDER_TILE_SIZE - 1) * INV_RENDER_TILE_SIZE;
+    int totalTiles = tilesX * tilesY;
+    int workerCount = std::min(pool.size(), totalTiles);
+
+    const auto renderTile = [this, width, height, invWidth, invHeight, tilesX, totalTiles, &colorsBuffer, &nextTile]() {
+        while (true) {
+            int tileIndex = nextTile.fetch_add(1, std::memory_order_relaxed);
+
+            if (tileIndex >= totalTiles)
+                break;
+
+            int startX = (tileIndex % tilesX) * RENDER_TILE_SIZE;
+            int startY = (tileIndex / tilesX) * RENDER_TILE_SIZE;
+            int endX = std::min(startX + RENDER_TILE_SIZE, width);
+            int endY = std::min(startY + RENDER_TILE_SIZE, height);
+
+            for (int y = startY; y < endY; y++) {
+                double v = y * invHeight;
+                size_t offset = y * width;
+                for (int x = startX; x < endX; x++) {
+                    double u = x * invWidth;
+                    RayTracer::Ray ray = this->_camera->ray(u, v);
+
+                    colorsBuffer[offset + x] = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
+                }
+            }
         }
+    };
+
+    for (int i = 0; i < workerCount; i++)
+        pool.enqueue(renderTile);
+    pool.wait();
+
+    for (int y = 0; y < height; y++) {
+        size_t offset = y * width;
+        for (int x = 0; x < width; x++)
+            this->_graphic->drawPixel(x, y, colorsBuffer[x + offset]);
     }
 }
 
@@ -91,4 +132,4 @@ void RayTracer::Engine::display()
         }
         this->_graphic->display();
     }
-}
+} 
