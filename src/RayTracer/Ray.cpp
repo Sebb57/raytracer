@@ -39,8 +39,21 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
             hitSomething = true;
         }
     }
-    if (!hitSomething)
-        return RayTracer::Color(82, 205, 217, 255, RayTracer::PLAIN);
+
+    if (!hitSomething) {
+        Math::Vector3D dir = this->direction.normalize();
+        double t = 0.5 * (dir.y + 1.0);
+
+        RayTracer::Color skyBottom(82, 205, 217, 255, RayTracer::PLAIN);
+        RayTracer::Color skyTop(255, 255, 255, 255, RayTracer::PLAIN);
+
+        RayTracer::Color result;
+        result.r = ((1 - t) * skyBottom.r + t * skyTop.r);
+        result.g = ((1 - t) * skyBottom.g + t * skyTop.g);
+        result.b = ((1 - t) * skyBottom.b + t * skyTop.b);
+        result.a = 255;
+        return result;
+    }
 
     if (closest.color.material == RayTracer::MIRROR) {
         Math::Vector3D n = closest.normal.normalize();
