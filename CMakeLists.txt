@@ -51,6 +51,7 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -Ofast
     -flto
     -march=native
+    -ffast-math #opti mais à retirer si resultat pas précis
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
