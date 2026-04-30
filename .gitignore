@@ -3,6 +3,7 @@ build/
 raytracer
 .cache
 screenshots/
+.vscode/
 
 vgcore*
 *.o
