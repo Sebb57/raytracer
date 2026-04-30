@@ -6,6 +6,7 @@ screenshots/
 .vscode/
 
 vgcore*
+
 *.o
 *.ghc
 *.out

@@ -40,6 +40,8 @@ add_executable(${PROJECT_NAME}
     src/RayTracer/Ray.cpp
     src/RayTracer/Rectangle3D.cpp
     src/RayTracer/Sphere.cpp
+    src/RayTracer/AShape.cpp
+
     src/RayTracer/Cylinder.cpp
     src/utils/Utils.cpp
 )
