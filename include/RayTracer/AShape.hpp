@@ -11,6 +11,7 @@
 
 #include "RayTracer/Color.hpp"
 #include "RayTracer/IShape.hpp"
+#include "Math.hpp"
 
 namespace RayTracer {
 

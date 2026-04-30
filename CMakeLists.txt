@@ -33,12 +33,14 @@ add_executable(${PROJECT_NAME}
     src/Math/Point3D.cpp
     src/RayTracer/Color.cpp
     src/RayTracer/Camera.cpp
+    src/RayTracer/Cone.cpp
     src/RayTracer/Engine.cpp
     src/RayTracer/Lights.cpp
     src/RayTracer/Plane.cpp
     src/RayTracer/Ray.cpp
     src/RayTracer/Rectangle3D.cpp
     src/RayTracer/Sphere.cpp
+    src/RayTracer/Cylinder.cpp
     src/utils/Utils.cpp
 )
 

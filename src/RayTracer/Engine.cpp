@@ -10,6 +10,7 @@
 #include "RayTracer/Lights.hpp"
 #include "RayTracer/Plane.hpp"
 #include "RayTracer/Sphere.hpp"
+#include "RayTracer/Cylinder.hpp"
 #include "constants.hpp"
 #include "RayTracer/ThreadPool.hpp"
 #include <algorithm>
@@ -43,6 +44,13 @@ RayTracer::Engine::Engine()
         Math::Point3D(-3.0, 0, -3.0),
         RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
         0.7
+    ));
+     this->_shapes.push_back(std::make_unique<RayTracer::Cylinder>(
+        Math::Point3D(-2.5, 0.5, -3.0),
+        RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
+        Math::Vector3D(1.0, 1.0, 3.0),
+        1.8,
+        0.6
     ));
     this->_shapes.push_back(std::make_unique<RayTracer::Plane>(
         Math::Point3D(0.0, -1.0, 0.0),

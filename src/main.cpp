@@ -25,7 +25,6 @@
 int main(void)
 {
     RayTracer::Engine engine;
-
     try {
         auto start = std::chrono::high_resolution_clock::now();
         engine.start();
