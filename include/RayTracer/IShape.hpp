@@ -12,7 +12,11 @@
 #include "RayTracer/Ray.hpp"
 #include "Math.hpp"
 
+
 namespace RayTracer {
+
+class Ray;
+struct HitRecord;
 
 class IShape {
     public:

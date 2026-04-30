@@ -22,13 +22,22 @@ double Math::Vector3D::dot(const Vector3D other) const noexcept
     return this->x * other.x + this->y * other.y + this->z * other.z;
 }
 
-Math::Vector3D Math::Vector3D::normalize()
+Math::Vector3D Math::Vector3D::normalize() const
 {
     double len = this->length();
 
     if (len == 0.0)
         return Vector3D(0.0, 0.0, 0.0);
     return Vector3D(this->x / len, this->y / len, this->z / len);
+}
+
+Math::Vector3D Math::Vector3D::cross(const Vector3D& a, const Vector3D& b) noexcept
+{
+    return Vector3D(
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    );
 }
 
 Math::Vector3D Math::Vector3D::rotateX(double angle)

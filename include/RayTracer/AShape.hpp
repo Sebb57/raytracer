@@ -11,6 +11,7 @@
 
 #include "RayTracer/Color.hpp"
 #include "RayTracer/IShape.hpp"
+#include "Math.hpp"
 
 namespace RayTracer {
 
@@ -18,10 +19,11 @@ class AShape : public IShape {
     protected:
         Math::Point3D _origin;
         Color _color;
+        Math::Vector3D _direction;
 
     public:
         AShape() : _color(255, 255, 255, 255) {}
-        AShape(const Math::Point3D& origin, const Color& color) : _origin(origin), _color(color) {}
+        AShape(const Math::Point3D& origin, const Color& color, Math::Vector3D vec) : _origin(origin), _color(color), _direction(vec) {}
         virtual ~AShape() = default;
         virtual void translate(Math::Vector3D vec);
 };

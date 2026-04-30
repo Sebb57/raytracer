@@ -9,29 +9,87 @@
 #include "Utils.hpp"
 #include <cmath>
 
-RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius) : AShape(origin, color), _radius(radius)
+static void makeBasisFromUp(
+    const Math::Vector3D& up,
+    Math::Vector3D& axisX,
+    Math::Vector3D& axisY,
+    Math::Vector3D& axisZ
+)
+{
+    axisY = up.normalize();
+    if (axisY.length() < 1e-9)
+        axisY = Math::Vector3D(0, 1, 0);
+    Math::Vector3D helper = (std::abs(axisY.x) > 0.9) ? Math::Vector3D(0, 1, 0) : Math::Vector3D(1, 0, 0);
+    axisZ = Math::Vector3D::cross(axisY, helper);
+    if (axisZ.length() < 1e-9)
+        axisZ = Math::Vector3D::cross(axisY, Math::Vector3D(0, 0, 1));
+    axisZ = axisZ.normalize();
+    axisX = Math::Vector3D::cross(axisZ, axisY).normalize();
+}
+
+RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius)
+    : AShape(origin, color, Math::Vector3D(1, 0, 0)),
+      _scale(Math::Vector3D(radius, radius, radius))
+{}
+
+RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D scale, Math::Vector3D direction)
+    : AShape(origin, color, direction.normalize()), _scale(scale)
 {}
 
 bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const
 {
-    Math::Vector3D oc = ray.origin - this->_origin;
-    double a = ray.direction.dot(ray.direction);
-    double b = 2.0 * oc.dot(ray.direction);
-    double c = oc.dot(oc) - _radius * _radius;
-    double discriminant = b * b - 4 * a * c;
+    Math::Vector3D axisX, axisY, axisZ;
+    makeBasisFromUp(this->_direction, axisX, axisY, axisZ);
 
+    Math::Vector3D oc = ray.origin - _origin;
+    auto toLocal = [&](const Math::Vector3D& v) {
+        return Math::Vector3D(axisX.dot(v), axisY.dot(v), axisZ.dot(v));
+    };
+    auto toWorld = [&](const Math::Vector3D& v) {
+        return axisX * v.x + axisY * v.y + axisZ * v.z;
+    };
+
+    Math::Vector3D ocLocal = toLocal(oc);
+    Math::Vector3D dLocal = toLocal(ray.direction);
+
+    Math::Vector3D o(ocLocal.x / this->_scale.x, ocLocal.y / this->_scale.y, ocLocal.z / this->_scale.z);
+    Math::Vector3D d(dLocal.x / this->_scale.x, dLocal.y / this->_scale.y, dLocal.z / this->_scale.z);
+
+    double a = d.dot(d);
+    double b = 2.0 * o.dot(d);
+    double c = o.dot(o) - 1.0;
+
+    double discriminant = b * b - 4.0 * a * c;
     if (discriminant < 0)
         return false;
-    double sqrtDiscriminant = std::sqrt(discriminant);
-    double t = (-b - sqrtDiscriminant) / (2 * a);
 
+    double sqrtD = std::sqrt(discriminant);
+
+    double t = (-b - sqrtD) / (2.0 * a);
     if (t < 0)
-        t = (-b + sqrtDiscriminant) / (2 * a);
+        t = (-b + sqrtD) / (2.0 * a);
     if (t < 0)
         return false;
+
+    Math::Vector3D hitLocal = o + d * t;
+
     rec.t = t;
-    rec.point = ray.at(t);
-    rec.normal = (rec.point - this->_origin).normalize();
+
+    Math::Vector3D hitUnscaled(
+        hitLocal.x * this->_scale.x,
+        hitLocal.y * this->_scale.y,
+        hitLocal.z * this->_scale.z
+    );
+    rec.point = this->_origin + toWorld(hitUnscaled);
+
+    Math::Vector3D normal = {
+        hitLocal.x / this->_scale.x,
+        hitLocal.y / this->_scale.y,
+        hitLocal.z / this->_scale.z
+    };
+
+    rec.normal = toWorld(normal).normalize();
     rec.color = this->_color;
+
     return true;
 }

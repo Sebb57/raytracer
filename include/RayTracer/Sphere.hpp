@@ -10,6 +10,7 @@
     #define SPHERE_HPP_
 
 #include "Math/Point3D.hpp"
+#include "Math/Vector3D.hpp"
 #include "RayTracer/AShape.hpp"
 #include "RayTracer/Color.hpp"
 #include "RayTracer/Ray.hpp"
@@ -17,11 +18,12 @@
 namespace RayTracer {
 
 class Sphere : public AShape {
-    double _radius;
+    Math::Vector3D _scale;
 
     public:
         Sphere() = default;
         Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius);
+        Sphere(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D scale, Math::Vector3D direction);
         ~Sphere() = default;
 
         bool hits(const Ray& ray, HitRecord& rec) const override;

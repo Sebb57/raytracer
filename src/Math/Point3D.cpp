@@ -40,3 +40,11 @@ Math::Point3D& Math::Point3D::operator-=(const Vector3D vect) noexcept
     this->z -= vect.z;
     return *this;
 }
+
+Math::Point3D& Math::Point3D::operator=(const Vector3D vect) noexcept
+{
+    this->x = vect.x;
+    this->y = vect.y;
+    this->z = vect.z;
+    return *this;
+}

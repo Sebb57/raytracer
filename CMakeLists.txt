@@ -22,22 +22,27 @@ find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 # )
 
 # set_target_properties(raytracer_sphere PROPERTIES
-#     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib
+#     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/plugins
 # )
 
 add_executable(${PROJECT_NAME}
     src/main.cpp
     src/raytracer.cpp
+    src/Graphics/SFML.cpp
     src/Math/Vector3D.cpp
     src/Math/Point3D.cpp
     src/RayTracer/Color.cpp
     src/RayTracer/Camera.cpp
+    src/RayTracer/Cone.cpp
+    src/RayTracer/Engine.cpp
     src/RayTracer/Lights.cpp
     src/RayTracer/Plane.cpp
     src/RayTracer/Ray.cpp
     src/RayTracer/Rectangle3D.cpp
     src/RayTracer/Sphere.cpp
     src/RayTracer/AShape.cpp
+
+    src/RayTracer/Cylinder.cpp
     src/utils/Utils.cpp
 )
 
@@ -47,6 +52,10 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -Wall
     -Wextra
     -Werror
+    -Ofast
+    -flto
+    -march=native
+    -ffast-math #opti mais à retirer si resultat pas précis
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES

@@ -12,31 +12,45 @@
 #include "Math/Point3D.hpp"
 #include "Math/Vector3D.hpp"
 #include "RayTracer/Color.hpp"
-#include "RayTracer/Ray.hpp"
 #include <memory>
 #include <vector>
 
 namespace RayTracer {
 
-class DirectLight {
+struct HitRecord;
+class IShape;
+
+class ILight {
     public:
-        Math::Point3D pos;
-        double intensity;
-        Color color;
-
-        DirectLight(Math::Point3D pos, double intensity, const Color& color) : pos(pos), intensity(intensity), color(color) {}
-
-        double compute(const HitRecord& hit);
+        ILight() = default;
+        virtual ~ILight() = default;
+        virtual Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const = 0;
 };
 
-class AmbientLight {
+class ALight : public ILight {
+    protected:
+        double _intensity;
+        Color _color;
     public:
-        double intensity;
-        Color color;
+        ALight(double intensity, const Color& color) : _intensity(intensity), _color(color) {}
+        ~ALight() override = default;
+};
 
-        AmbientLight(double intensity, const Color& color) : intensity(intensity), color(color) {}
+class DirectLight : public ALight {
+    Math::Point3D _pos;
+    double _radius;
 
-        Color shade(const HitRecord& hit, const std::vector<std::unique_ptr<DirectLight>>& lights);
+    public:
+        DirectLight(double intensity, const Color& color, Math::Point3D pos, double radius) : ALight(intensity, color), _pos(pos), _radius(radius) {}
+
+        Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const final;
+};
+
+class AmbientLight : public ALight {
+    public:
+        AmbientLight(double intensity, const Color& color) : ALight(intensity, color) {}
+
+        Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const final;
 };
 
 }

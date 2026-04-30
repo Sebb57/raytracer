@@ -1,8 +1,14 @@
 build/
 *.so
 raytracer
+.cache
+screenshots/
 .vscode/
+
+vgcore*
+
 *.o
 *.ghc
 *.out
 *.a
+vgcore.*
