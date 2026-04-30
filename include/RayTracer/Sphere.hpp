@@ -19,7 +19,6 @@ namespace RayTracer {
 
 class Sphere : public AShape {
     Math::Vector3D _scale;
-    Math::Vector3D _direction = Math::Vector3D(0, 1, 0);
 
     public:
         Sphere() = default;
