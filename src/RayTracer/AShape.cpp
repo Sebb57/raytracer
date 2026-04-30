@@ -7,9 +7,16 @@
 
 #include "RayTracer/AShape.hpp"
 
-void RayTracer::AShape::translate(Math::Vector3D vec) {
+void RayTracer::AShape::translate(const Math::Vector3D& vec) {
     this->_origin.x += vec.x;
     this->_origin.y += vec.y;
     this->_origin.z += vec.z;
 }
 
+void RayTracer::AShape::rotate(const Math::Vector3D& rotation) {
+    Math::Vector3D rotated = this->_direction.rotate(rotation);
+
+    if (rotated.length() < 1e-9)
+        return;
+    this->_direction = rotated.normalize();
+}
