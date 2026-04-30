@@ -12,5 +12,8 @@
     #define SUCCESS 0
     #define FAILURE 84
     #define RAYDEPTH 4
+    #define RENDER_TILE_SIZE 16
+    #define INV_RENDER_TILE_SIZE 1 / RENDER_TILE_SIZE
+    #define LIGHTSAMPLES 50
 
 #endif /* CONSTANTS_HPP_ */

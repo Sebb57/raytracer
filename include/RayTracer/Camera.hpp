@@ -21,11 +21,14 @@ class Camera {
     Math::Vector3D _rotation;
     double _fov;
     double _aspectRatio;
+    double _scale;
+    Math::Vector3D _horizontal;
+    Math::Vector3D _vertical;
+    Math::Vector3D _forward;
 
     public:
-        Camera() : _origin(0.0, 0.0, 0.0), _rotation(0.0, 0.0, 0.0), _fov(60.0), _aspectRatio(1.0) {}
-        Camera(Math::Point3D origin, Math::Vector3D rotation, double fov, double aspectRatio) : _origin(origin), _rotation(rotation), _fov(fov), _aspectRatio(aspectRatio) {}
-
+        Camera();
+        Camera(Math::Point3D origin, Math::Vector3D rotation, double fov, double aspectRatio);
 
         Ray ray(double u, double v) const;
 };

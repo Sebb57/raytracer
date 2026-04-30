@@ -14,12 +14,12 @@
 RayTracer::Ray::Ray(Math::Point3D origin, Math::Vector3D direction) : origin(origin), direction(direction.normalize())
 {}
 
-RayTracer::Color RayTracer::Ray::computeLights(const RayTracer::HitRecord &hit, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights)
+RayTracer::Color RayTracer::Ray::computeLights(const RayTracer::HitRecord &hit, const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights)
 {
     RayTracer::Color color;
 
     for (const auto &light : lights)
-        color += light->compute(hit);
+        color += light->compute(hit, scene);
     return color;
 }
 
@@ -39,10 +39,21 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
             hitSomething = true;
         }
     }
-    if (!hitSomething)
-        return RayTracer::Color(82, 205, 217, 255, RayTracer::PLAIN);
 
-    RayTracer::Color local = this->computeLights(closest, lights);
+    if (!hitSomething) {
+        Math::Vector3D dir = this->direction.normalize();
+        double t = 0.5 * (dir.y + 1.0);
+
+        RayTracer::Color skyBottom(82, 205, 217, 255, RayTracer::PLAIN);
+        RayTracer::Color skyTop(255, 255, 255, 255, RayTracer::PLAIN);
+
+        RayTracer::Color result;
+        result.r = ((1 - t) * skyBottom.r + t * skyTop.r);
+        result.g = ((1 - t) * skyBottom.g + t * skyTop.g);
+        result.b = ((1 - t) * skyBottom.b + t * skyTop.b);
+        result.a = 255;
+        return result;
+    }
 
     if (closest.color.material == RayTracer::MIRROR) {
         Math::Vector3D n = closest.normal.normalize();
@@ -52,5 +63,5 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
         RayTracer::Color reflected = reflRay.traceRay(scene, lights, depth - 1);
         return reflected;
     }
-    return local;
+    return this->computeLights(closest, scene, lights);
 }
