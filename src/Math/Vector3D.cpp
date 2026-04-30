@@ -31,6 +31,15 @@ Math::Vector3D Math::Vector3D::normalize() const
     return Vector3D(this->x / len, this->y / len, this->z / len);
 }
 
+Math::Vector3D Math::Vector3D::cross(const Vector3D& a, const Vector3D& b) noexcept
+{
+    return Vector3D(
+        a.y * b.z - a.z * b.y,
+        a.z * b.x - a.x * b.z,
+        a.x * b.y - a.y * b.x
+    );
+}
+
 Math::Vector3D Math::Vector3D::rotateX(double angle)
 {
     double rad = RayTracer::Utils::toRadians(angle);

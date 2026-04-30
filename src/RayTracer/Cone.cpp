@@ -9,7 +9,7 @@
 #include <cmath>
 #include <limits>
 
-RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color), _radius(radius), _height(height)
+RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _height(height)
 {}
 
 bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
