@@ -11,22 +11,24 @@
 
 RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius) : AShape(origin, color), _scale(Math::Vector3D(radius, radius, radius))
 {}
+
 RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D scale) : AShape(origin, color), _scale(scale)
 {}
+
 bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const
 {
     Math::Vector3D oc = ray.origin - _origin;
 
     Math::Vector3D o = {
-        oc.x / _scale.x,
-        oc.y / _scale.y,
-        oc.z / _scale.z
+        oc.x / this->_scale.x,
+        oc.y / this->_scale.y,
+        oc.z / this->_scale.z
     };
 
     Math::Vector3D d = {
-        ray.direction.x / _scale.x,
-        ray.direction.y / _scale.y,
-        ray.direction.z / _scale.z
+        ray.direction.x / this->_scale.x,
+        ray.direction.y / this->_scale.y,
+        ray.direction.z / this->_scale.z
     };
 
     double a = d.dot(d);
@@ -49,20 +51,20 @@ bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const
 
     rec.t = t;
 
-    rec.point = {
-        _origin.x + hitLocal.x * _scale.x,
-        _origin.y + hitLocal.y * _scale.y,
-        _origin.z + hitLocal.z * _scale.z
-    };
+    rec.point = Math::Point3D(
+        this->_origin.x + hitLocal.x * this->_scale.x,
+        this->_origin.y + hitLocal.y * this->_scale.y,
+        this->_origin.z + hitLocal.z * this->_scale.z
+    );
 
     Math::Vector3D normal = {
-        hitLocal.x / _scale.x,
-        hitLocal.y / _scale.y,
-        hitLocal.z / _scale.z
+        hitLocal.x / this->_scale.x,
+        hitLocal.y / this->_scale.y,
+        hitLocal.z / this->_scale.z
     };
 
     rec.normal = normal.normalize();
-    rec.color = _color;
+    rec.color = this->_color;
 
     return true;
 }
