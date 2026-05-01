@@ -5,6 +5,7 @@
 ** Cone.cpp
 */
 
+#include "constants.hpp"
 #include "RayTracer/Cone.hpp"
 #include <cmath>
 #include <limits>
@@ -84,4 +85,16 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
     if (hit)
         rec = tempRec;
     return hit;
+}
+
+extern "C" {
+    std::size_t type()
+    {
+        return TYPE_SHAPE;
+    }
+
+    RayTracer::IShape *factory()
+    {
+        return new RayTracer::Cone();
+    }
 }

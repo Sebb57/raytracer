@@ -5,6 +5,7 @@
 ** Cylinder
 */
 #include "RayTracer/Cylinder.hpp"
+#include "constants.hpp"
 #include <cmath>
 #include <optional>
 
@@ -98,4 +99,22 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
         rec = tempRec;
 
     return hit;
+}
+
+extern "C" {
+    std::size_t type()
+    {
+        return TYPE_SHAPE;
+    }
+
+    RayTracer::IShape *factory()
+    {
+        return new RayTracer::Cylinder(
+            Math::Point3D(0.0, 0.0, 0.0),
+            RayTracer::Color(255, 255, 255, 255, RayTracer::PLAIN),
+            Math::Vector3D(0.0, 1.0, 0.0),
+            1.0,
+            1.0
+        );
+    }
 }
