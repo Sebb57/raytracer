@@ -23,6 +23,7 @@ set(RAYTRACER_COMMON_SOURCES
 set(RAYTRACER_SHAPE_TARGETS
     raytracer_shape_sphere
     raytracer_shape_plane
+    raytracer_shape_infinite_cone
     raytracer_shape_cone
     raytracer_shape_cylinder
 )
@@ -50,6 +51,10 @@ add_library(raytracer_shape_sphere SHARED
 
 add_library(raytracer_shape_plane SHARED
     src/RayTracer/Plane.cpp
+)
+
+add_library(raytracer_shape_infinite_cone SHARED
+    src/RayTracer/InfiniteCone.cpp
 )
 
 add_library(raytracer_shape_cone SHARED
