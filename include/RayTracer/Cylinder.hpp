@@ -14,7 +14,6 @@
 
     namespace RayTracer {
         class Cylinder : public AShape {
-            Math::Vector3D _direction;
             double _height;
             double _radius;
 

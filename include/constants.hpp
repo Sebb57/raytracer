@@ -16,4 +16,8 @@
     #define INV_RENDER_TILE_SIZE 1 / RENDER_TILE_SIZE
     #define LIGHTSAMPLES 50
 
+enum DynamicLibraryType {
+    TYPE_SHAPE = 0
+};
+
 #endif /* CONSTANTS_HPP_ */
