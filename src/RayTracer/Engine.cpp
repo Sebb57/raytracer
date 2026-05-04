@@ -11,6 +11,7 @@
 #include "RayTracer/Lights.hpp"
 #include "constants.hpp"
 #include "RayTracer/ThreadPool.hpp"
+#include "Parser.hpp"
 #include <algorithm>
 #include <atomic>
 #include <stdexcept>
@@ -44,94 +45,16 @@ RayTracer::Engine::Engine()
 {
     this->_graphic = std::make_unique<SFML>("Raytracer");
 
-    this->_camera = std::make_unique<Camera>(
-        Math::Point3D(0.0, 0.2, 1.5),
-        Math::Vector3D(-6.0, 18.0, 0.0),
-        80.0,
-        this->_graphic->getWidth() / this->_graphic->getHeight()
-    );
+    Parser parser;
+    Scene scene = parser.parseFile("config.config");
 
-    // TODO: remove this when file parser is done
-    auto sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
-        Math::Point3D(-1.2, 0.0, -3.0),
-        RayTracer::Color(255, 140, 120, 255, RayTracer::MIRROR),
-        Math::Vector3D(1.0, 0.0, 0.0),
-        Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(0.7, 0.7, 0.7)
-    });
-    this->_shapes.push_back(std::move(sphere));
+    this->_camera = std::move(scene.camera);
 
-    sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
-        Math::Point3D(1.0, 0.0, -3.0),
-        RayTracer::Color(0, 0, 255, 255, RayTracer::PLAIN),
-        Math::Vector3D(1.0, 0.0, 0.0),
-        Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(0.7, 0.7, 0.7)
-    });
-    this->_shapes.push_back(std::move(sphere));
+    for (const auto& shapeDef : scene.shapeDefs) {
+        this->_shapes.push_back(this->instantiateShape(shapeDef.path, shapeDef.params));
+    }
 
-    sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
-        Math::Point3D(-3.0, -1.5, -3.0),
-        RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
-        Math::Vector3D(5.0, 0.0, 3.0),
-        Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(2.0, 3.0, 1.0)
-    });
-    this->_shapes.push_back(std::move(sphere));
-
-    auto cylinder = this->instantiateShape("plugins/libraytracer_shape_cylinder.so", ShapeParameters{
-        Math::Point3D(-2.5, 0.5, -3.0),
-        RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
-        Math::Vector3D(1.0, 1.0, 3.0),
-        Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        0.6,
-        1.8
-    });
-    this->_shapes.push_back(std::move(cylinder));
-
-    auto cone = this->instantiateShape("plugins/libraytracer_shape_infinite_cone.so", ShapeParameters{
-        Math::Point3D(-35, 10, -30),
-        RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
-        Math::Vector3D(1.0, 1.0, 3.0),
-        Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        0.6,
-        1.8
-    });
-    this->_shapes.push_back(std::move(cone));
-
-    auto torus = this->instantiateShape("plugins/libraytracer_shape_torus.so", ShapeParameters{
-        Math::Point3D(0, 11.5, -22.5),
-        RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
-        Math::Vector3D(1.0, 1.0, 3.0),
-        Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        5,
-        1,
-        0.5
-    });
-    this->_shapes.push_back(std::move(torus));
-
-    auto plane = this->instantiateShape("plugins/libraytracer_shape_plane.so", ShapeParameters{
-        Math::Point3D(0.0, -1.0, 0.0),
-        RayTracer::Color(25, 219, 55, 255, RayTracer::PLAIN),
-        Math::Vector3D(1.0, 0.0, 0.0),
-        Math::Vector3D(0.0, 1.0, 0.0)
-    });
-    this->_shapes.push_back(std::move(plane));
-
-    this->_lights.push_back(std::make_unique<RayTracer::DirectLight>(
-        1,
-        RayTracer::Color(255, 210, 170, 255, MaterialType::MIRROR),
-        Math::Point3D(5.0, 5.0, 2.0),
-        1.1
-    ));
-
-    this->_lights.push_back(std::make_unique<RayTracer::AmbientLight>(
-        0.22,
-        RayTracer::Color(0, 0, 255, 255)
-    ));
+    this->_lights = std::move(scene.lights);
 }
 
 void RayTracer::Engine::start()
