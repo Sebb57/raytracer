@@ -16,6 +16,10 @@ set(RAYTRACER_COMMON_SOURCES
     src/RayTracer/Color.cpp
     src/RayTracer/AShape.cpp
     src/RayTracer/Ray.cpp
+    src/RayTracer/Rectangle3D.cpp
+    src/RayTracer/Sphere.cpp
+    src/RayTracer/Cylinder.cpp
+    src/RayTracer/Torus.cpp
     src/RayTracer/Lights.cpp
     src/utils/Utils.cpp
 )
