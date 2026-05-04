@@ -16,6 +16,10 @@ set(RAYTRACER_COMMON_SOURCES
     src/RayTracer/Color.cpp
     src/RayTracer/AShape.cpp
     src/RayTracer/Ray.cpp
+    src/RayTracer/Rectangle3D.cpp
+    src/RayTracer/Sphere.cpp
+    src/RayTracer/Cylinder.cpp
+    src/RayTracer/Torus.cpp
     src/RayTracer/Lights.cpp
     src/utils/Utils.cpp
 )
@@ -23,8 +27,10 @@ set(RAYTRACER_COMMON_SOURCES
 set(RAYTRACER_SHAPE_TARGETS
     raytracer_shape_sphere
     raytracer_shape_plane
+    raytracer_shape_infinite_cone
     raytracer_shape_cone
     raytracer_shape_cylinder
+    raytracer_shape_torus
 )
 
 add_library(raytracer_shape_common STATIC
@@ -52,12 +58,20 @@ add_library(raytracer_shape_plane SHARED
     src/RayTracer/Plane.cpp
 )
 
+add_library(raytracer_shape_infinite_cone SHARED
+    src/RayTracer/InfiniteCone.cpp
+)
+
 add_library(raytracer_shape_cone SHARED
     src/RayTracer/Cone.cpp
 )
 
 add_library(raytracer_shape_cylinder SHARED
     src/RayTracer/Cylinder.cpp
+)
+
+add_library(raytracer_shape_torus SHARED
+    src/RayTracer/Torus.cpp
 )
 
 foreach(shape_target IN LISTS RAYTRACER_SHAPE_TARGETS)
