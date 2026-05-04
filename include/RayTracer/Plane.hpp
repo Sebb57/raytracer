@@ -19,30 +19,15 @@
 namespace RayTracer {
 
 class Plane : public AShape {
+    private:
+        static Math::Vector3D makeTangent(const Math::Vector3D& normal, const Math::Vector3D& dir);
+
     public:
-        Math::Point3D _point;
         Math::Vector3D _normal;
-        Color _color;
 
-        Plane(Math::Point3D p, Math::Vector3D n, const Color& color) : _point(p), _normal(n.normalize()), _color(color) {}
+        Plane(const Math::Point3D p, Math::Vector3D n, const Color& color, Math::Vector3D direction);
 
-        bool hits(const Ray& ray, HitRecord& rec) const override
-        {
-            double denom = _normal.dot(ray.direction);
-
-            if (std::abs(denom) < 1e-6)
-                return false;
-            Math::Vector3D p0l0 = _point - ray.origin;
-            double t = p0l0.dot(_normal) / denom;
-
-            if (t < 0)
-                return false;
-            rec.t = t;
-            rec.point = ray.at(t);
-            rec.normal = _normal;
-            rec.color = _color;
-            return true;
-        }
+        bool hits(const Ray& ray, HitRecord& rec) const override;
 };
 
 }

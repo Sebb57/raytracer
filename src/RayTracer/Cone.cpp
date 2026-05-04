@@ -5,11 +5,13 @@
 ** Cone.cpp
 */
 
+#include "constants.hpp"
 #include "RayTracer/Cone.hpp"
+#include "RayTracer/ShapeParameters.hpp"
 #include <cmath>
 #include <limits>
 
-RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color), _radius(radius), _height(height)
+RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _height(height)
 {}
 
 bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
@@ -84,4 +86,21 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
     if (hit)
         rec = tempRec;
     return hit;
+}
+
+extern "C" {
+    std::size_t type()
+    {
+        return TYPE_SHAPE;
+    }
+
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
+    {
+        return new RayTracer::Cone(
+            parameters.origin,
+            parameters.color,
+            parameters.radius,
+            parameters.height
+        );
+    }
 }

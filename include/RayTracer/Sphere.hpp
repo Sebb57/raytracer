@@ -23,7 +23,7 @@ class Sphere : public AShape {
     public:
         Sphere() = default;
         Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius);
-        Sphere(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D scale);
+        Sphere(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D scale, Math::Vector3D direction);
         ~Sphere() = default;
 
         bool hits(const Ray& ray, HitRecord& rec) const override;

@@ -6,3 +6,60 @@
 */
 
 #include "RayTracer/Plane.hpp"
+#include "RayTracer/ShapeParameters.hpp"
+#include "constants.hpp"
+
+Math::Vector3D RayTracer::Plane::makeTangent(const Math::Vector3D& normal, const Math::Vector3D& dir)
+{
+    Math::Vector3D projected = dir - normal * dir.dot(normal);
+
+    if (projected.length() < 1e-9) {
+        Math::Vector3D fallback = (std::abs(normal.x) > 0.9)
+            ? Math::Vector3D(0, 1, 0)
+            : Math::Vector3D(1, 0, 0);
+        projected = fallback - normal * fallback.dot(normal);
+    }
+    projected = projected.normalize();
+    if (projected.length() < 1e-9)
+        return Math::Vector3D(1, 0, 0);
+    return projected;
+}
+
+RayTracer::Plane::Plane(const Math::Point3D p, Math::Vector3D n, const Color& color, Math::Vector3D direction)
+    : AShape(p, color, makeTangent(n.normalize(), direction)), _normal(n.normalize())
+{}
+
+bool RayTracer::Plane::hits(const Ray& ray, HitRecord& rec) const
+{
+    double denom = _normal.dot(ray.direction);
+
+    if (std::abs(denom) < 1e-6)
+        return false;
+    Math::Vector3D p0l0 = _origin - ray.origin;
+    double t = p0l0.dot(_normal) / denom;
+
+    if (t < 0)
+        return false;
+    rec.t = t;
+    rec.point = ray.at(t);
+    rec.normal = _normal;
+    rec.color = _color;
+    return true;
+}
+
+extern "C" {
+    std::size_t type()
+    {
+        return TYPE_SHAPE;
+    }
+
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
+    {
+        return new RayTracer::Plane(
+            parameters.origin,
+            parameters.normal,
+            parameters.color,
+            parameters.direction
+        );
+    }
+}

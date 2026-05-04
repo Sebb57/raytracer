@@ -5,10 +5,12 @@
 ** Cylinder
 */
 #include "RayTracer/Cylinder.hpp"
+#include "RayTracer/ShapeParameters.hpp"
+#include "constants.hpp"
 #include <cmath>
 #include <optional>
 
-RayTracer::Cylinder::Cylinder(Math::Point3D point, const RayTracer::Color& color, Math::Vector3D dir, double height, double radius) : AShape(point, color), _direction(dir.normalize()), _height(height), _radius(radius) 
+RayTracer::Cylinder::Cylinder(Math::Point3D point, const RayTracer::Color& color, Math::Vector3D dir, double height, double radius) : AShape(point, color, dir.normalize()), _height(height), _radius(radius) 
 {
 }
 bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
@@ -98,4 +100,22 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
         rec = tempRec;
 
     return hit;
+}
+
+extern "C" {
+    std::size_t type()
+    {
+        return TYPE_SHAPE;
+    }
+
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
+    {
+        return new RayTracer::Cylinder(
+            parameters.origin,
+            parameters.color,
+            parameters.direction,
+            parameters.height,
+            parameters.radius
+        );
+    }
 }
