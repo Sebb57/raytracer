@@ -6,43 +6,86 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
 
-# add_library(raytracer_sphere SHARED
-#     src/RayTracer/Sphere.cpp
-# )
-
-# target_include_directories(raytracer_sphere PUBLIC include)
-
-# target_compile_options(raytracer_sphere PRIVATE
-#     -Wall
-#     -Wextra
-#     -Werror
-# )
-
-# set_target_properties(raytracer_sphere PROPERTIES
-#     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/plugins
-# )
-
-add_executable(${PROJECT_NAME}
-    src/main.cpp
-    src/raytracer.cpp
-    src/Graphics/SFML.cpp
+set(RAYTRACER_COMMON_SOURCES
     src/Math/Vector3D.cpp
     src/Math/Point3D.cpp
     src/RayTracer/Color.cpp
-    src/RayTracer/Camera.cpp
-    src/RayTracer/Cone.cpp
-    src/RayTracer/Engine.cpp
-    src/RayTracer/Lights.cpp
-    src/RayTracer/Plane.cpp
-    src/RayTracer/Ray.cpp
-    src/RayTracer/Rectangle3D.cpp
-    src/RayTracer/Sphere.cpp
     src/RayTracer/AShape.cpp
-    src/RayTracer/Cylinder.cpp
+    src/RayTracer/Ray.cpp
+    src/RayTracer/Lights.cpp
     src/utils/Utils.cpp
+)
+
+set(RAYTRACER_SHAPE_TARGETS
+    raytracer_shape_sphere
+    raytracer_shape_plane
+    raytracer_shape_cone
+    raytracer_shape_cylinder
+)
+
+add_library(raytracer_shape_common STATIC
+    ${RAYTRACER_COMMON_SOURCES}
+)
+
+target_include_directories(raytracer_shape_common PUBLIC include)
+
+target_compile_options(raytracer_shape_common PRIVATE
+    -Wall
+    -Wextra
+    -Werror
+    -ggdb3 # debug
+    -Ofast
+    -flto
+    -march=native
+    -ffast-math
+)
+
+add_library(raytracer_shape_sphere SHARED
+    src/RayTracer/Sphere.cpp
+)
+
+add_library(raytracer_shape_plane SHARED
+    src/RayTracer/Plane.cpp
+)
+
+add_library(raytracer_shape_cone SHARED
+    src/RayTracer/Cone.cpp
+)
+
+add_library(raytracer_shape_cylinder SHARED
+    src/RayTracer/Cylinder.cpp
+)
+
+foreach(shape_target IN LISTS RAYTRACER_SHAPE_TARGETS)
+    target_include_directories(${shape_target} PUBLIC include)
+    target_compile_options(${shape_target} PRIVATE
+        -Wall
+        -Wextra
+        -Werror
+        -ggdb3 # debug
+        -Ofast
+        -flto
+        -march=native
+        -ffast-math #opti mais à retirer si resultat pas précis
+    )
+    target_link_libraries(${shape_target} PRIVATE raytracer_shape_common)
+    set_target_properties(${shape_target} PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/plugins
+    )
+endforeach()
+
+add_executable(${PROJECT_NAME}
+    src/main.cpp
+    src/DynamicLibrary.cpp
+    src/raytracer.cpp
+    src/Graphics/SFML.cpp
+    src/RayTracer/Camera.cpp
+    src/RayTracer/Engine.cpp
+    src/RayTracer/Rectangle3D.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
@@ -51,6 +94,7 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -Wall
     -Wextra
     -Werror
+    -ggdb3 # debug
     -Ofast
     -flto
     -march=native
@@ -62,6 +106,8 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
+    raytracer_shape_common
+    dl
     sfml-graphics
     sfml-window
     sfml-system

@@ -6,6 +6,8 @@
 */
 
 #include "RayTracer/Sphere.hpp"
+#include "RayTracer/ShapeParameters.hpp"
+#include "constants.hpp"
 #include "Utils.hpp"
 #include <cmath>
 
@@ -28,8 +30,7 @@ static void makeBasisFromUp(
 }
 
 RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius)
-    : AShape(origin, color, Math::Vector3D(1, 0, 0)),
-      _scale(Math::Vector3D(radius, radius, radius))
+    : AShape(origin, color, Math::Vector3D(1, 0, 0)), _scale(Math::Vector3D(radius, radius, radius))
 {}
 
 RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D scale, Math::Vector3D direction)
@@ -92,4 +93,16 @@ bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const
     rec.color = this->_color;
 
     return true;
+}
+
+extern "C" {
+    std::size_t type()
+    {
+        return TYPE_SHAPE;
+    }
+
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
+    {
+        return new RayTracer::Sphere(parameters.origin, parameters.color, parameters.scale, parameters.direction);
+    }
 }

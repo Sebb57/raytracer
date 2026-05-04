@@ -46,6 +46,7 @@ struct Event {
 
 class IGraphic {
     public:
+        virtual ~IGraphic() = default;
         virtual void drawPixel(double x, double y, Color color) = 0;
         virtual void display() = 0;
         virtual bool isOpen() const = 0;
