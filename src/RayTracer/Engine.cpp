@@ -165,8 +165,29 @@ void RayTracer::Engine::start()
     }
 }
 
+void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
+        this->_graphic->savePPM("test");
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Left)
+        this->_camera->moveLeft();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Right)
+        this->_camera->moveRight();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Z)
+        this->_camera->moveForward();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S)
+        this->_camera->moveBackward();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Up)
+        this->_camera->moveUp();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Down)
+        this->_camera->moveDown();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
+        this->_camera->switchViewMode();
+}
+
 void RayTracer::Engine::display()
 {
+    sf::Clock clock;
+    const float frameTime = 1.0f / 60.0f;
     while (this->_graphic->isOpen()) {
         RayTracer::Event event;
 
@@ -175,9 +196,12 @@ void RayTracer::Engine::display()
                 this->_graphic->close();
                 break;
             }
-            if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S)
-                this->_graphic->savePPM("test");
+            this->handleEvent(event);
         }
-        this->_graphic->display();
+        if (clock.getElapsedTime().asSeconds() >= frameTime) {
+            this->start();
+            this->_graphic->display();
+            clock.restart();
+        }
     }
 } 

@@ -18,6 +18,20 @@ RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
             return RayTracer::Event::Key::Escape;
         case sf::Keyboard::S:
             return RayTracer::Event::Key::S;
+        case sf::Keyboard::Left:
+            return RayTracer::Event::Key::Left;
+        case sf::Keyboard::Right:
+            return RayTracer::Event::Key::Right;
+        case sf::Keyboard::Up:
+            return RayTracer::Event::Key::Up;
+        case sf::Keyboard::Down:
+            return RayTracer::Event::Key::Down;
+        case sf::Keyboard::Z:
+            return RayTracer::Event::Key::Z;
+        case sf::Keyboard::P:
+            return RayTracer::Event::Key::P;
+        case sf::Keyboard::V:
+            return RayTracer::Event::Key::V;
         default:
             return RayTracer::Event::Key::Unknown;
     }
@@ -28,6 +42,7 @@ RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
 RayTracer::SFML::SFML(std::string title)
 {
     this->_window = std::make_unique<sf::RenderWindow>(sf::VideoMode(800, 800), title);
+    this->_window->setFramerateLimit(60);
     this->_font = std::make_unique<sf::Font>();
     this->_text = std::make_unique<sf::Text>();
 
