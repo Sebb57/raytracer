@@ -142,6 +142,8 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
         this->_camera->moveUp();
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Down)
         this->_camera->moveDown();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
+        this->_camera->switchViewMode();
 }
 
 void RayTracer::Engine::display()

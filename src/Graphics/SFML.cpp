@@ -30,6 +30,8 @@ RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
             return RayTracer::Event::Key::Z;
         case sf::Keyboard::P:
             return RayTracer::Event::Key::P;
+        case sf::Keyboard::V:
+            return RayTracer::Event::Key::V;
         default:
             return RayTracer::Event::Key::Unknown;
     }

@@ -36,7 +36,8 @@ struct Event {
         Up,
         Down,
         Z,
-        P
+        P,
+        V
     };
 
     Type type = Type::None;
