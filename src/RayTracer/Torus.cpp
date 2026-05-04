@@ -6,79 +6,81 @@
 */
 
 #include "RayTracer/Torus.hpp"
+#include <algorithm>
+#include <array>
 #include <cmath>
-#include <cstdlib>
-#include <limits>
-#include <utility>
+#include <complex>
+#include <optional>
 #include "RayTracer/Ray.hpp"
 #include "Math/Vector3D.hpp"
 
 namespace {
-struct vec2 {
-    float x, y;
-    vec2() : x(0), y(0) {}
-    vec2(float _x, float _y) : x(_x), y(_y) {}
-};
+constexpr double HIT_EPSILON = 1e-6;
+constexpr double ROOT_EPSILON = 1e-8;
+constexpr double ROOT_RESIDUAL_EPSILON = 1e-6;
+constexpr double ROOT_ITERATION_EPSILON = 1e-12;
+constexpr int MAX_ROOT_ITERATIONS = 128;
+constexpr double TAU = 6.28;
 
-// optional helpers
-vec2 operator+(const vec2& a, const vec2& b) { return vec2(a.x + b.x, a.y + b.y); }
-vec2 operator-(const vec2& a, const vec2& b) { return vec2(a.x - b.x, a.y - b.y); }
-
-float better(float a, float b, bool i) {
-    if (0.001f < b && b < fabs(a)) a = b * (i ? -1.f : 1.f);
-    return a;
+std::complex<double> evaluateQuartic(const std::complex<double>& x, double b, double c, double d, double e)
+{
+    return ((((x + b) * x + c) * x + d) * x + e);
 }
 
-float cbrt_real(float a) {
-    return (a < 0.f ? -1.f : 1.f) * exp(log(fabs(a)) / 3.f);
+double evaluateQuartic(double x, double b, double c, double d, double e)
+{
+    return ((((x + b) * x + c) * x + d) * x + e);
 }
 
-vec2 cbrt_complex(vec2 v) {
-    float r = sqrt(v.x * v.x + v.y * v.y);
-    r = exp(log(r) / 3.f);
+std::optional<double> solveQuartic(double b, double c, double d, double e)
+{
+    using Complex = std::complex<double>;
 
-    float theta = atan2(v.y, v.x) / 3.f;
+    const double radius = 1.0 + std::max({std::abs(b), std::abs(c), std::abs(d), std::abs(e)});
+    std::array<Complex, 4> roots = {
+        std::polar(radius, 0.17),
+        std::polar(radius, 0.17 + TAU * 0.25),
+        std::polar(radius, 0.17 + TAU * 0.50),
+        std::polar(radius, 0.17 + TAU * 0.75)
+    };
 
-    return vec2(cos(theta) * r, sin(theta) * r);
-}
+    for (int iteration = 0; iteration < MAX_ROOT_ITERATIONS; iteration++) {
+        double maxDelta = 0.0;
 
-float cubic(float b, float c, float d) {
-    float p = -b / 3.f;
-    float q = p*p*p + b*c/6.f - 0.5f*d;
-    float r = c / 3.f;
-    float s = r - p*p;
-    float u = q*q + s*s*s;
+        for (std::size_t i = 0; i < roots.size(); i++) {
+            Complex denominator(1.0, 0.0);
 
-    if (u < 0.f) {
-        vec2 t(0.f, sqrt(-u));
-        vec2 Q(q, 0.f);
+            for (std::size_t j = 0; j < roots.size(); j++) {
+                if (i == j)
+                    continue;
+                denominator *= (roots[i] - roots[j]);
+            }
+            if (std::abs(denominator) < ROOT_ITERATION_EPSILON)
+                continue;
 
-        vec2 a = cbrt_complex(Q + t);
-        vec2 b = cbrt_complex(Q - t);
-
-        return (a.x + b.x) + p;
-    } else {
-        float t = sqrt(u);
-        return cbrt_real(q + t) + cbrt_real(q - t) + p;
+            const Complex delta = evaluateQuartic(roots[i], b, c, d, e) / denominator;
+            roots[i] -= delta;
+            maxDelta = std::max(maxDelta, std::abs(delta));
+        }
+        if (maxDelta < ROOT_ITERATION_EPSILON)
+            break;
     }
-}
 
-float quartic (float b, float c, float d, float e) {
-    //https://en.wikipedia.org/wiki/Quartic_function#Ferrari.27s_solution
-    float p = c - 3.*b*b/8.;
-    float q = 0.125*b*b*b - 0.5*b*c + d;
-    float r = (-3.*b*b*b*b + 256.*e - 64.*b*d + 16.*b*b*c)/256.;
-    float m = cubic(p, 0.25*p*p - r, -0.125*q*q);
-    float A = -0.25*b;
-    float B = 0.5*sqrt(2.*m);
-    float C = -2.*p - 2.*m;
-    float D = -sqrt(2.)*q/sqrt(m);
-    float x = 10.;
-    x = better (x, A + B + 0.5*sqrt(C + D),true);
-    x = better (x, A + B - 0.5*sqrt(C + D),false);
-    x = better (x, A - B + 0.5*sqrt(C - D),true);
-    x = better (x, A - B - 0.5*sqrt(C - D),false);
-    return x;
+    std::optional<double> bestRoot;
+
+    for (const Complex& root : roots) {
+        if (std::abs(root.imag()) > ROOT_EPSILON)
+            continue;
+
+        const double candidate = root.real();
+        const double residual = std::abs(evaluateQuartic(candidate, b, c, d, e));
+
+        if (!std::isfinite(candidate) || candidate <= HIT_EPSILON || residual > ROOT_RESIDUAL_EPSILON)
+            continue;
+        if (!bestRoot || candidate < *bestRoot)
+            bestRoot = candidate;
+    }
+    return bestRoot;
 }
 }
 
@@ -103,12 +105,11 @@ bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
     double d = 4.0 * OD * (O - r*r + R*R) - 8.0 * R*R * (oc.x*dir.x + oc.z*dir.z);
     double e = (O - r*r + R*R) * (O - r*r + R*R) - 4.0 * R*R * (oc.x*oc.x + oc.z*oc.z);
 
-    double t = quartic(b / a, c / a, d / a, e / a);
+    const std::optional<double> root = solveQuartic(b / a, c / a, d / a, e / a);
 
-    if (t < 0)
+    if (!root.has_value())
         return false;
-    rec.t = t;
-    rec.color = this->_color;
+    const double t = *root;
 
     Math::Vector3D hitLocal = oc + dir * t;
     double sum = hitLocal.x*hitLocal.x + hitLocal.y*hitLocal.y + hitLocal.z*hitLocal.z;
@@ -119,11 +120,13 @@ bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
         4.0 * hitLocal.y * param,
         4.0 * hitLocal.z * param - 8.0 * R*R * hitLocal.z
     );
-    rec.point = Math::Point3D(
-        this->_origin.x + hitLocal.x,
-        this->_origin.y + hitLocal.y,
-        this->_origin.z + hitLocal.z
-    );
+
+    if (!std::isfinite(t) || normal.length() <= HIT_EPSILON)
+        return false;
+
+    rec.t = t;
+    rec.color = this->_color;
+    rec.point = ray.at(t);
     rec.normal = normal.normalize();
     return true;
 }
