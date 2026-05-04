@@ -19,7 +19,7 @@ class Torus : public AShape {
 
     public:
         Torus() = default;
-        Torus(Math::Point3D origin, const RayTracer::Color& color, double radius, double width);
+        Torus(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double width);
         ~Torus() = default;
 
         bool hits(const Ray& ray, HitRecord& rec) const override;

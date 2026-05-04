@@ -11,7 +11,8 @@
 #include <cmath>
 #include <limits>
 
-RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _height(height)
+RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double height)
+    : AShape(origin, color, direction.length() < 1e-6 ? Math::Vector3D(0.0, -1.0, 0.0) : direction), _radius(radius), _height(height)
 {}
 
 bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
@@ -21,10 +22,23 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
     if (this->_height <= 0.0 || this->_radius <= 0.0)
         return false;
 
-    Math::Vector3D oc = ray.origin - this->_origin;
+    Math::Vector3D axis = this->_direction.normalize();
+    if (axis.length() < epsilon)
+        axis = Math::Vector3D(0.0, -1.0, 0.0);
+
+    Math::Vector3D tmpUp = std::abs(axis.y) < 0.999 ? Math::Vector3D(0.0, 1.0, 0.0) : Math::Vector3D(1.0, 0.0, 0.0);
+    Math::Vector3D u = Math::Vector3D::cross(tmpUp, axis).normalize();
+    Math::Vector3D v = Math::Vector3D::cross(axis, u).normalize();
+
+    const Math::Vector3D ocWorld = ray.origin - this->_origin;
+    const Math::Vector3D dirWorld = ray.direction;
+
+    const Math::Vector3D oc(ocWorld.dot(u), -ocWorld.dot(axis), ocWorld.dot(v));
+    const Math::Vector3D dir(dirWorld.dot(u), -dirWorld.dot(axis), dirWorld.dot(v));
+
     const double angleValue = std::pow(this->_radius / this->_height, 2);
-    const double a = std::pow(ray.direction.x, 2) + std::pow(ray.direction.z, 2) - std::pow(ray.direction.y, 2) * angleValue;
-    const double b = 2 * (oc.x * ray.direction.x + oc.z * ray.direction.z - oc.y * ray.direction.y * angleValue);
+    const double a = std::pow(dir.x, 2) + std::pow(dir.z, 2) - std::pow(dir.y, 2) * angleValue;
+    const double b = 2 * (oc.x * dir.x + oc.z * dir.z - oc.y * dir.y * angleValue);
     const double c = std::pow(oc.x, 2) + std::pow(oc.z, 2) - std::pow(oc.y, 2) * angleValue;
     const double discriminant = std::pow(b, 2) - 4 * a * c;
 
@@ -42,13 +56,15 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
                 continue;
 
             Math::Point3D point = ray.at(t);
-            double localY = point.y - _origin.y;
+            const Math::Vector3D rel = point - this->_origin;
+            const double localY = -rel.dot(axis);
 
             if (localY > 0.0 || localY < -this->_height)
                 continue;
 
-            Math::Vector3D localPoint = point - this->_origin;
-            Math::Vector3D normal(localPoint.x, -angleValue * localPoint.y, localPoint.z);
+            const Math::Vector3D localPoint(rel.dot(u), localY, rel.dot(v));
+            const Math::Vector3D localNormal(localPoint.x, -angleValue * localPoint.y, localPoint.z);
+            Math::Vector3D normal = (u * localNormal.x) + (axis * (-localNormal.y)) + (v * localNormal.z);
 
             closestT = t;
             hit = true;
@@ -61,21 +77,21 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
         }
     }
 
-    const double capY = _origin.y - this->_height;
-    if (std::abs(ray.direction.y) > epsilon) {
-        const double tCap = (capY - ray.origin.y) / ray.direction.y;
+    if (std::abs(dir.y) > epsilon) {
+        const double tCap = (-this->_height - oc.y) / dir.y;
 
         if (tCap > epsilon && tCap < closestT) {
             Math::Point3D point = ray.at(tCap);
-            const double dx = point.x - _origin.x;
-            const double dz = point.z - _origin.z;
+            const Math::Vector3D rel = point - this->_origin;
+            const double dx = rel.dot(u);
+            const double dz = rel.dot(v);
 
             if (std::pow(dx, 2) + std::pow(dz, 2) <= std::pow(this->_radius, 2)) {
                 closestT = tCap;
                 hit = true;
                 tempRec.t = tCap;
                 tempRec.point = point;
-                tempRec.normal = Math::Vector3D(0, -1, 0);
+                tempRec.normal = axis.normalize();
                 if (tempRec.normal.dot(ray.direction) > 0.0)
                     tempRec.normal *= -1;
                 tempRec.color = this->_color;
@@ -99,6 +115,7 @@ extern "C" {
         return new RayTracer::Cone(
             parameters.origin,
             parameters.color,
+            parameters.direction,
             parameters.radius,
             parameters.height
         );

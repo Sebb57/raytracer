@@ -86,13 +86,25 @@ std::optional<double> solveQuartic(double b, double c, double d, double e)
 }
 }
 
-RayTracer::Torus::Torus(Math::Point3D origin, const RayTracer::Color& color, double radius, double width) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _width(width)
+RayTracer::Torus::Torus(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double width)
+    : AShape(origin, color, direction.length() < 1e-6 ? Math::Vector3D(0.0, 1.0, 0.0) : direction), _radius(radius), _width(width)
 {}
 
 bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
 {
-    Math::Vector3D oc = ray.origin - this->_origin;
-    Math::Vector3D dir  = ray.direction;
+    Math::Vector3D axis = this->_direction.normalize();
+    if (axis.length() <= HIT_EPSILON)
+        axis = Math::Vector3D(0.0, 1.0, 0.0);
+
+    Math::Vector3D tmpUp = std::abs(axis.y) < 0.999 ? Math::Vector3D(0.0, 1.0, 0.0) : Math::Vector3D(1.0, 0.0, 0.0);
+    Math::Vector3D u = Math::Vector3D::cross(tmpUp, axis).normalize();
+    Math::Vector3D v = Math::Vector3D::cross(axis, u).normalize();
+
+    const Math::Vector3D ocWorld = ray.origin - this->_origin;
+    const Math::Vector3D dirWorld = ray.direction;
+
+    const Math::Vector3D oc(ocWorld.dot(u), ocWorld.dot(axis), ocWorld.dot(v));
+    const Math::Vector3D dir(dirWorld.dot(u), dirWorld.dot(axis), dirWorld.dot(v));
 
     double R = _radius;
     double r = _width;
@@ -129,7 +141,8 @@ bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
     rec.t = t;
     rec.color = this->_color;
     rec.point = ray.at(t);
-    rec.normal = normal.normalize();
+    const Math::Vector3D normalWorld = (u * normal.x) + (axis * normal.y) + (v * normal.z);
+    rec.normal = normalWorld.normalize();
     return true;
 }
 
@@ -144,6 +157,7 @@ extern "C" {
         return new RayTracer::Torus(
             parameters.origin,
             parameters.color,
+            parameters.direction,
             parameters.radius,
             parameters.width
         );

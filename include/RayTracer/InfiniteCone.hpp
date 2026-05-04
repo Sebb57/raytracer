@@ -23,7 +23,7 @@ class InfiniteCone : public AShape {
 
     public:
         InfiniteCone() = default;
-        InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height);
+        InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double height);
         ~InfiniteCone() = default;
 
         bool hits(const Ray& ray, HitRecord& rec) const override;
