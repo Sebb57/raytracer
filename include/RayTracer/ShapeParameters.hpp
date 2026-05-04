@@ -23,6 +23,7 @@ struct ShapeParameters {
     Math::Vector3D scale = Math::Vector3D(1.0, 1.0, 1.0);
     double radius = 1.0;
     double height = 1.0;
+    double width = 1.0;
 };
 
 }

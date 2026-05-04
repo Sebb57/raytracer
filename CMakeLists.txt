@@ -30,6 +30,7 @@ set(RAYTRACER_SHAPE_TARGETS
     raytracer_shape_infinite_cone
     raytracer_shape_cone
     raytracer_shape_cylinder
+    raytracer_shape_torus
 )
 
 add_library(raytracer_shape_common STATIC
@@ -67,6 +68,10 @@ add_library(raytracer_shape_cone SHARED
 
 add_library(raytracer_shape_cylinder SHARED
     src/RayTracer/Cylinder.cpp
+)
+
+add_library(raytracer_shape_torus SHARED
+    src/RayTracer/Torus.cpp
 )
 
 foreach(shape_target IN LISTS RAYTRACER_SHAPE_TARGETS)

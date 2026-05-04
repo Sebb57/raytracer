@@ -5,14 +5,16 @@
 ** Torus.cpp
 */
 
+#include "constants.hpp"
+#include "Math/Vector3D.hpp"
+#include "RayTracer/Ray.hpp"
+#include "RayTracer/ShapeParameters.hpp"
 #include "RayTracer/Torus.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <complex>
 #include <optional>
-#include "RayTracer/Ray.hpp"
-#include "Math/Vector3D.hpp"
 
 namespace {
 constexpr double HIT_EPSILON = 1e-6;
@@ -84,7 +86,7 @@ std::optional<double> solveQuartic(double b, double c, double d, double e)
 }
 }
 
-RayTracer::Torus::Torus(Math::Point3D origin, const RayTracer::Color& color, double radius, double width) : AShape(origin, color), _radius(radius), _width(width)
+RayTracer::Torus::Torus(Math::Point3D origin, const RayTracer::Color& color, double radius, double width) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _width(width)
 {}
 
 bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
@@ -129,4 +131,21 @@ bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
     rec.point = ray.at(t);
     rec.normal = normal.normalize();
     return true;
+}
+
+extern "C" {
+    std::size_t type()
+    {
+        return TYPE_SHAPE;
+    }
+
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
+    {
+        return new RayTracer::Torus(
+            parameters.origin,
+            parameters.color,
+            parameters.radius,
+            parameters.width
+        );
+    }
 }
