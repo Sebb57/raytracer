@@ -10,18 +10,6 @@
 
 using namespace RayTracer;
 
-/*
-** EPITECH PROJECT, 2026
-** Quentin
-** File description:
-** Parser
-*/
-
-#include "Parser.hpp"
-#include <iostream>
-
-using namespace RayTracer;
-
 Scene Parser::parseFile(const std::string& filename)
 {
     Scene scene;
@@ -126,6 +114,9 @@ ShapeDef Parser::parseSphere(const libconfig::Setting& sphereSettings)
     double radius = 0.0;
     double r = 0.0, g = 0.0, b = 0.0, a = 255;
     int material = PLAIN;
+    double axis_x_x = 1.0, axis_x_y = 0.0, axis_x_z = 0.0;
+    double axis_y_x = 0.0, axis_y_y = 1.0, axis_y_z = 0.0;
+    double axis_z_x = 1.0, axis_z_y = 1.0, axis_z_z = 1.0;
 
     if (sphereSettings.exists("position")) {
         const auto& pos = sphereSettings["position"];
@@ -135,6 +126,33 @@ ShapeDef Parser::parseSphere(const libconfig::Setting& sphereSettings)
     }
 
     Math::Point3D origin(pos_x, pos_y, pos_z);
+
+    if (sphereSettings.exists("axis_x")) {
+        const auto& axis_x = sphereSettings["axis_x"];
+        axis_x.lookupValue("x", axis_x_x);
+        axis_x.lookupValue("y", axis_x_y);
+        axis_x.lookupValue("z", axis_x_z);
+    }
+
+    Math::Vector3D direction(axis_x_x, axis_x_y, axis_x_z);
+
+    if (sphereSettings.exists("axis_y")) {
+        const auto& axis_y = sphereSettings["axis_y"];
+        axis_y.lookupValue("x", axis_y_x);
+        axis_y.lookupValue("y", axis_y_y);
+        axis_y.lookupValue("z", axis_y_z);
+    }
+
+    Math::Vector3D normal(axis_y_x, axis_y_y, axis_y_z);
+
+    if (sphereSettings.exists("axis_z")) {
+        const auto& axis_z = sphereSettings["axis_z"];
+        axis_z.lookupValue("x", axis_z_x);
+        axis_z.lookupValue("y", axis_z_y);
+        axis_z.lookupValue("z", axis_z_z);
+    }
+
+    Math::Vector3D scale(axis_z_x, axis_z_y, axis_z_z);
 
     if (sphereSettings.exists("color")) {
         const auto& color = sphereSettings["color"];
@@ -157,6 +175,9 @@ ShapeDef Parser::parseSphere(const libconfig::Setting& sphereSettings)
     ShapeDef def;
     def.path = "plugins/libraytracer_shape_sphere.so";
     def.params.origin = origin;
+    def.params.direction = direction;
+    def.params.normal = normal;
+    def.params.scale = scale;
     def.params.color = color;
     def.params.radius = radius;
 
@@ -168,7 +189,9 @@ ShapeDef Parser::parsePlane(const libconfig::Setting& planeSettings)
     double pos_x = 0.0, pos_y = 0.0, pos_z = 0.0;
     double r = 0.0, g = 0.0, b = 0.0, a = 255;
     int material = PLAIN;
-    double norm_x = 0.0, norm_y = 0.0, norm_z = 0.0;
+    double axis_x_x = 1.0, axis_x_y = 0.0, axis_x_z = 0.0;
+    double axis_y_x = 0.0, axis_y_y = 1.0, axis_y_z = 0.0;
+    double axis_z_x = 1.0, axis_z_y = 1.0, axis_z_z = 1.0;
 
     if (planeSettings.exists("position")) {
         const auto& pos = planeSettings["position"];
@@ -179,14 +202,32 @@ ShapeDef Parser::parsePlane(const libconfig::Setting& planeSettings)
 
     Math::Point3D origin(pos_x, pos_y, pos_z);
 
-    if (planeSettings.exists("normal")) {
-        const auto& normal = planeSettings["normal"];
-        normal.lookupValue("x", norm_x);
-        normal.lookupValue("y", norm_y);
-        normal.lookupValue("z", norm_z);
+    if (planeSettings.exists("axis_x")) {
+        const auto& axis_x = planeSettings["axis_x"];
+        axis_x.lookupValue("x", axis_x_x);
+        axis_x.lookupValue("y", axis_x_y);
+        axis_x.lookupValue("z", axis_x_z);
     }
 
-    Math::Vector3D normalVec(norm_x, norm_y, norm_z);
+    Math::Vector3D direction(axis_x_x, axis_x_y, axis_x_z);
+
+    if (planeSettings.exists("axis_y")) {
+        const auto& axis_y = planeSettings["axis_y"];
+        axis_y.lookupValue("x", axis_y_x);
+        axis_y.lookupValue("y", axis_y_y);
+        axis_y.lookupValue("z", axis_y_z);
+    }
+
+    Math::Vector3D normal(axis_y_x, axis_y_y, axis_y_z);
+
+    if (planeSettings.exists("axis_z")) {
+        const auto& axis_z = planeSettings["axis_z"];
+        axis_z.lookupValue("x", axis_z_x);
+        axis_z.lookupValue("y", axis_z_y);
+        axis_z.lookupValue("z", axis_z_z);
+    }
+
+    Math::Vector3D scale(axis_z_x, axis_z_y, axis_z_z);
     
     if (planeSettings.exists("color")) {
         const auto& color = planeSettings["color"];
@@ -207,7 +248,9 @@ ShapeDef Parser::parsePlane(const libconfig::Setting& planeSettings)
     ShapeDef def;
     def.path = "plugins/libraytracer_shape_plane.so";
     def.params.origin = origin;
-    def.params.normal = normalVec;
+    def.params.direction = direction;
+    def.params.normal = normal;
+    def.params.scale = scale;
     def.params.color = color;
 
     return def;
@@ -219,9 +262,9 @@ ShapeDef Parser::parseCylinder(const libconfig::Setting& cylinderSettings)
     double radius = 0.0, height = 0.0;
     double r = 0.0, g = 0.0, b = 0.0, a = 255;
     int material = PLAIN;
-    double dir_x = 1.0, dir_y = 0.0, dir_z = 0.0;
-    double norm_x = 0.0, norm_y = 1.0, norm_z = 0.0;
-    double scale_x = 1.0, scale_y = 1.0, scale_z = 1.0;
+    double axis_x_x = 1.0, axis_x_y = 0.0, axis_x_z = 0.0;
+    double axis_y_x = 0.0, axis_y_y = 1.0, axis_y_z = 0.0;
+    double axis_z_x = 1.0, axis_z_y = 1.0, axis_z_z = 1.0;
 
     if (cylinderSettings.exists("position")) {
         const auto& pos = cylinderSettings["position"];
@@ -232,32 +275,32 @@ ShapeDef Parser::parseCylinder(const libconfig::Setting& cylinderSettings)
 
     Math::Point3D origin(pos_x, pos_y, pos_z);
 
-    if (cylinderSettings.exists("direction")) {
-        const auto& dir = cylinderSettings["direction"];
-        dir.lookupValue("x", dir_x);
-        dir.lookupValue("y", dir_y);
-        dir.lookupValue("z", dir_z);
+    if (cylinderSettings.exists("axis_x")) {
+        const auto& axis_x = cylinderSettings["axis_x"];
+        axis_x.lookupValue("x", axis_x_x);
+        axis_x.lookupValue("y", axis_x_y);
+        axis_x.lookupValue("z", axis_x_z);
     }
 
-    Math::Vector3D direction(dir_x, dir_y, dir_z);
+    Math::Vector3D direction(axis_x_x, axis_x_y, axis_x_z);
 
-    if (cylinderSettings.exists("normal")) {
-        const auto& normal = cylinderSettings["normal"];
-        normal.lookupValue("x", norm_x);
-        normal.lookupValue("y", norm_y);
-        normal.lookupValue("z", norm_z);
+    if (cylinderSettings.exists("axis_y")) {
+        const auto& axis_y = cylinderSettings["axis_y"];
+        axis_y.lookupValue("x", axis_y_x);
+        axis_y.lookupValue("y", axis_y_y);
+        axis_y.lookupValue("z", axis_y_z);
     }
 
-    Math::Vector3D normal(norm_x, norm_y, norm_z);
+    Math::Vector3D normal(axis_y_x, axis_y_y, axis_y_z);
 
-    if (cylinderSettings.exists("scale")) {
-        const auto& scale = cylinderSettings["scale"];
-        scale.lookupValue("x", scale_x);
-        scale.lookupValue("y", scale_y);
-        scale.lookupValue("z", scale_z);
+    if (cylinderSettings.exists("axis_z")) {
+        const auto& axis_z = cylinderSettings["axis_z"];
+        axis_z.lookupValue("x", axis_z_x);
+        axis_z.lookupValue("y", axis_z_y);
+        axis_z.lookupValue("z", axis_z_z);
     }
 
-    Math::Vector3D scale(scale_x, scale_y, scale_z);
+    Math::Vector3D scale(axis_z_x, axis_z_y, axis_z_z);
 
     if (cylinderSettings.exists("color")) {
         const auto& color = cylinderSettings["color"];
@@ -297,9 +340,9 @@ ShapeDef Parser::parseCone(const libconfig::Setting& coneSettings)
     double radius = 0.0, height = 0.0;
     double r = 0.0, g = 0.0, b = 0.0, a = 255;
     int material = PLAIN;
-    double dir_x = 1.0, dir_y = 0.0, dir_z = 0.0;
-    double norm_x = 0.0, norm_y = 1.0, norm_z = 0.0;
-    double scale_x = 1.0, scale_y = 1.0, scale_z = 1.0;
+    double axis_x_x = 1.0, axis_x_y = 0.0, axis_x_z = 0.0;
+    double axis_y_x = 0.0, axis_y_y = 1.0, axis_y_z = 0.0;
+    double axis_z_x = 1.0, axis_z_y = 1.0, axis_z_z = 1.0;
 
     if (coneSettings.exists("position")) {
         const auto& pos = coneSettings["position"];
@@ -310,32 +353,32 @@ ShapeDef Parser::parseCone(const libconfig::Setting& coneSettings)
 
     Math::Point3D origin(pos_x, pos_y, pos_z);
 
-    if (coneSettings.exists("direction")) {
-        const auto& dir = coneSettings["direction"];
-        dir.lookupValue("x", dir_x);
-        dir.lookupValue("y", dir_y);
-        dir.lookupValue("z", dir_z);
+    if (coneSettings.exists("axis_x")) {
+        const auto& axis_x = coneSettings["axis_x"];
+        axis_x.lookupValue("x", axis_x_x);
+        axis_x.lookupValue("y", axis_x_y);
+        axis_x.lookupValue("z", axis_x_z);
     }
 
-    Math::Vector3D direction(dir_x, dir_y, dir_z);
+    Math::Vector3D direction(axis_x_x, axis_x_y, axis_x_z);
 
-    if (coneSettings.exists("normal")) {
-        const auto& normal = coneSettings["normal"];
-        normal.lookupValue("x", norm_x);
-        normal.lookupValue("y", norm_y);
-        normal.lookupValue("z", norm_z);
+    if (coneSettings.exists("axis_y")) {
+        const auto& axis_y = coneSettings["axis_y"];
+        axis_y.lookupValue("x", axis_y_x);
+        axis_y.lookupValue("y", axis_y_y);
+        axis_y.lookupValue("z", axis_y_z);
     }
 
-    Math::Vector3D normal(norm_x, norm_y, norm_z);
+    Math::Vector3D normal(axis_y_x, axis_y_y, axis_y_z);
 
-    if (coneSettings.exists("scale")) {
-        const auto& scale = coneSettings["scale"];
-        scale.lookupValue("x", scale_x);
-        scale.lookupValue("y", scale_y);
-        scale.lookupValue("z", scale_z);
+    if (coneSettings.exists("axis_z")) {
+        const auto& axis_z = coneSettings["axis_z"];
+        axis_z.lookupValue("x", axis_z_x);
+        axis_z.lookupValue("y", axis_z_y);
+        axis_z.lookupValue("z", axis_z_z);
     }
 
-    Math::Vector3D scale(scale_x, scale_y, scale_z);
+    Math::Vector3D scale(axis_z_x, axis_z_y, axis_z_z);
 
     if (coneSettings.exists("color")) {
         const auto& color = coneSettings["color"];
@@ -375,9 +418,9 @@ ShapeDef Parser::parseTorus(const libconfig::Setting& torusSettings)
     double radius = 0.0, height = 0.0, width = 0.0;
     double r = 0.0, g = 0.0, b = 0.0, a = 255;
     int material = PLAIN;
-    double dir_x = 1.0, dir_y = 0.0, dir_z = 0.0;
-    double norm_x = 0.0, norm_y = 1.0, norm_z = 0.0;
-    double scale_x = 1.0, scale_y = 1.0, scale_z = 1.0;
+    double axis_x_x = 1.0, axis_x_y = 0.0, axis_x_z = 0.0;
+    double axis_y_x = 0.0, axis_y_y = 1.0, axis_y_z = 0.0;
+    double axis_z_x = 1.0, axis_z_y = 1.0, axis_z_z = 1.0;
 
     if (torusSettings.exists("position")) {
         const auto& pos = torusSettings["position"];
@@ -388,32 +431,32 @@ ShapeDef Parser::parseTorus(const libconfig::Setting& torusSettings)
 
     Math::Point3D origin(pos_x, pos_y, pos_z);
 
-    if (torusSettings.exists("direction")) {
-        const auto& dir = torusSettings["direction"];
-        dir.lookupValue("x", dir_x);
-        dir.lookupValue("y", dir_y);
-        dir.lookupValue("z", dir_z);
+    if (torusSettings.exists("axis_x")) {
+        const auto& axis_x = torusSettings["axis_x"];
+        axis_x.lookupValue("x", axis_x_x);
+        axis_x.lookupValue("y", axis_x_y);
+        axis_x.lookupValue("z", axis_x_z);
     }
 
-    Math::Vector3D direction(dir_x, dir_y, dir_z);
+    Math::Vector3D direction(axis_x_x, axis_x_y, axis_x_z);
 
-    if (torusSettings.exists("normal")) {
-        const auto& normal = torusSettings["normal"];
-        normal.lookupValue("x", norm_x);
-        normal.lookupValue("y", norm_y);
-        normal.lookupValue("z", norm_z);
+    if (torusSettings.exists("axis_y")) {
+        const auto& axis_y = torusSettings["axis_y"];
+        axis_y.lookupValue("x", axis_y_x);
+        axis_y.lookupValue("y", axis_y_y);
+        axis_y.lookupValue("z", axis_y_z);
     }
 
-    Math::Vector3D normal(norm_x, norm_y, norm_z);
+    Math::Vector3D normal(axis_y_x, axis_y_y, axis_y_z);
 
-    if (torusSettings.exists("scale")) {
-        const auto& scale = torusSettings["scale"];
-        scale.lookupValue("x", scale_x);
-        scale.lookupValue("y", scale_y);
-        scale.lookupValue("z", scale_z);
+    if (torusSettings.exists("axis_z")) {
+        const auto& axis_z = torusSettings["axis_z"];
+        axis_z.lookupValue("x", axis_z_x);
+        axis_z.lookupValue("y", axis_z_y);
+        axis_z.lookupValue("z", axis_z_z);
     }
 
-    Math::Vector3D scale(scale_x, scale_y, scale_z);
+    Math::Vector3D scale(axis_z_x, axis_z_y, axis_z_z);
 
     if (torusSettings.exists("color")) {
         const auto& color = torusSettings["color"];
@@ -453,6 +496,7 @@ std::unique_ptr<AmbientLight> Parser::parseAmbientLight(const libconfig::Setting
 {
     double intensity = 0.0;
     double r = 0.0, g = 0.0, b = 0.0, a = 255;
+    int material = PLAIN;
 
     lightSettings.lookupValue("intensity", intensity);
 
@@ -464,7 +508,13 @@ std::unique_ptr<AmbientLight> Parser::parseAmbientLight(const libconfig::Setting
         color.lookupValue("a", a);
     }
 
-    Color color(r, g, b, a);
+    if (lightSettings.exists("material")) {
+        lightSettings.lookupValue("material", material);
+        if (material != PLAIN && material != MIRROR)
+            material = PLAIN;
+    }
+
+    Color color(r, g, b, a, (MaterialType)material);
 
     return std::make_unique<AmbientLight>(intensity, color);
 }
@@ -475,6 +525,7 @@ std::unique_ptr<DirectLight> Parser::parseDirectLight(const libconfig::Setting& 
     double pos_x = 0.0, pos_y = 0.0, pos_z = 0.0;
     double r = 0.0, g = 0.0, b = 0.0, a = 255;
     double radius = 0.0;
+    int material = PLAIN;
 
     lightSettings.lookupValue("intensity", intensity);
 
@@ -485,8 +536,14 @@ std::unique_ptr<DirectLight> Parser::parseDirectLight(const libconfig::Setting& 
         color.lookupValue("b", b);
         color.lookupValue("a", a);
     }
+
+    if (lightSettings.exists("material")) {
+        lightSettings.lookupValue("material", material);
+        if (material != PLAIN && material != MIRROR)
+            material = PLAIN;
+    }
     
-    Color color(r, g, b, a);
+    Color color(r, g, b, a, (MaterialType)material);
 
     if (lightSettings.exists("position")) {
         const auto& pos = lightSettings["position"];
