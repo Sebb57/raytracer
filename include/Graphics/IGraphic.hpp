@@ -30,7 +30,13 @@ struct Event {
     enum class Key {
         Unknown,
         Escape,
-        S
+        S,
+        Left,
+        Right,
+        Up,
+        Down,
+        Z,
+        P
     };
 
     Type type = Type::None;

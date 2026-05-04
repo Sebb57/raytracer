@@ -25,12 +25,20 @@ class Camera {
     Math::Vector3D _horizontal;
     Math::Vector3D _vertical;
     Math::Vector3D _forward;
+    static constexpr double MOVE_STEP = 0.1;
 
     public:
         Camera();
         Camera(Math::Point3D origin, Math::Vector3D rotation, double fov, double aspectRatio);
 
         Ray ray(double u, double v) const;
+        void moveLeft() { this->_origin.x += -MOVE_STEP; }
+        void moveRight() { this->_origin.x += MOVE_STEP; }
+        void moveForward() { this->_origin.z +=-MOVE_STEP; }
+        void moveBackward() { this->_origin.z += MOVE_STEP; }
+        void moveUp() { this->_origin.y += MOVE_STEP; }
+        void moveDown() { this->_origin.y += -MOVE_STEP; }
+
 };
 
 }

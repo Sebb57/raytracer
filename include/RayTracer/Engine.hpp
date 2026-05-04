@@ -30,6 +30,7 @@ class Engine {
 
         void start();
         void display();
+        void handleEvent(RayTracer::Event &event);
 
 };
 
