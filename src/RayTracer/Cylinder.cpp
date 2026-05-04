@@ -5,6 +5,7 @@
 ** Cylinder
 */
 #include "RayTracer/Cylinder.hpp"
+#include "RayTracer/ShapeParameters.hpp"
 #include "constants.hpp"
 #include <cmath>
 #include <optional>
@@ -107,14 +108,14 @@ extern "C" {
         return TYPE_SHAPE;
     }
 
-    RayTracer::IShape *factory()
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
     {
         return new RayTracer::Cylinder(
-            Math::Point3D(0.0, 0.0, 0.0),
-            RayTracer::Color(255, 255, 255, 255, RayTracer::PLAIN),
-            Math::Vector3D(0.0, 1.0, 0.0),
-            1.0,
-            1.0
+            parameters.origin,
+            parameters.color,
+            parameters.direction,
+            parameters.height,
+            parameters.radius
         );
     }
 }

@@ -6,6 +6,7 @@
 */
 
 #include "RayTracer/Sphere.hpp"
+#include "RayTracer/ShapeParameters.hpp"
 #include "constants.hpp"
 #include "Utils.hpp"
 #include <cmath>
@@ -100,8 +101,8 @@ extern "C" {
         return TYPE_SHAPE;
     }
 
-    RayTracer::IShape *factory()
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
     {
-        return new RayTracer::Sphere();
+        return new RayTracer::Sphere(parameters.origin, parameters.color, parameters.scale, parameters.direction);
     }
 }

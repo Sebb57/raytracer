@@ -7,6 +7,7 @@
 
 #include "constants.hpp"
 #include "RayTracer/Cone.hpp"
+#include "RayTracer/ShapeParameters.hpp"
 #include <cmath>
 #include <limits>
 
@@ -93,8 +94,13 @@ extern "C" {
         return TYPE_SHAPE;
     }
 
-    RayTracer::IShape *factory()
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
     {
-        return new RayTracer::Cone();
+        return new RayTracer::Cone(
+            parameters.origin,
+            parameters.color,
+            parameters.radius,
+            parameters.height
+        );
     }
 }

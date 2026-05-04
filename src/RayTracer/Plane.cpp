@@ -6,6 +6,7 @@
 */
 
 #include "RayTracer/Plane.hpp"
+#include "RayTracer/ShapeParameters.hpp"
 #include "constants.hpp"
 
 Math::Vector3D RayTracer::Plane::makeTangent(const Math::Vector3D& normal, const Math::Vector3D& dir)
@@ -52,13 +53,13 @@ extern "C" {
         return TYPE_SHAPE;
     }
 
-    RayTracer::IShape *factory()
+    RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
     {
         return new RayTracer::Plane(
-            Math::Point3D(0.0, 0.0, 0.0),
-            Math::Vector3D(0.0, 1.0, 0.0),
-            RayTracer::Color(255, 255, 255, 255, RayTracer::PLAIN),
-            Math::Vector3D(1.0, 0.0, 0.0)
+            parameters.origin,
+            parameters.normal,
+            parameters.color,
+            parameters.direction
         );
     }
 }

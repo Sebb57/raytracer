@@ -37,6 +37,11 @@ target_compile_options(raytracer_shape_common PRIVATE
     -Wall
     -Wextra
     -Werror
+    -ggdb3 # debug
+    -Ofast
+    -flto
+    -march=native
+    -ffast-math
 )
 
 add_library(raytracer_shape_sphere SHARED
@@ -61,6 +66,11 @@ foreach(shape_target IN LISTS RAYTRACER_SHAPE_TARGETS)
         -Wall
         -Wextra
         -Werror
+        -ggdb3 # debug
+        -Ofast
+        -flto
+        -march=native
+        -ffast-math #opti mais à retirer si resultat pas précis
     )
     target_link_libraries(${shape_target} PRIVATE raytracer_shape_common)
     set_target_properties(${shape_target} PROPERTIES
@@ -70,6 +80,7 @@ endforeach()
 
 add_executable(${PROJECT_NAME}
     src/main.cpp
+    src/DynamicLibrary.cpp
     src/raytracer.cpp
     src/Graphics/SFML.cpp
     src/RayTracer/Camera.cpp
@@ -83,6 +94,7 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -Wall
     -Wextra
     -Werror
+    -ggdb3 # debug
     -Ofast
     -flto
     -march=native
@@ -95,10 +107,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     raytracer_shape_common
-    raytracer_shape_sphere
-    raytracer_shape_plane
-    raytracer_shape_cone
-    raytracer_shape_cylinder
+    dl
     sfml-graphics
     sfml-window
     sfml-system
