@@ -22,11 +22,12 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
         return false;
 
     Math::Vector3D oc = ray.origin - this->_origin;
-    const double angleValue = std::pow(this->_radius / this->_height, 2);
-    const double a = std::pow(ray.direction.x, 2) + std::pow(ray.direction.z, 2) - std::pow(ray.direction.y, 2) * angleValue;
+    double angleValue = this->_radius / this->_height;
+    angleValue *= angleValue;
+    const double a = ray.direction.x * ray.direction.x + ray.direction.z * ray.direction.z - ray.direction.y * ray.direction.y * angleValue;
     const double b = 2 * (oc.x * ray.direction.x + oc.z * ray.direction.z - oc.y * ray.direction.y * angleValue);
-    const double c = std::pow(oc.x, 2) + std::pow(oc.z, 2) - std::pow(oc.y, 2) * angleValue;
-    const double discriminant = std::pow(b, 2) - 4 * a * c;
+    const double c = oc.x * oc.x + oc.z * oc.z - oc.y * oc.y * angleValue;
+    const double discriminant = b * b - 4 * a * c;
 
     bool hit = false;
     double closestT = std::numeric_limits<double>::max();
@@ -70,7 +71,7 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
             const double dx = point.x - _origin.x;
             const double dz = point.z - _origin.z;
 
-            if (std::pow(dx, 2) + std::pow(dz, 2) <= std::pow(this->_radius, 2)) {
+            if (dx * dx + dz * dz <= this->_radius * this->_radius) {
                 closestT = tCap;
                 hit = true;
                 tempRec.t = tCap;

@@ -90,8 +90,8 @@ RayTracer::Engine::Engine()
     });
     this->_shapes.push_back(std::move(cylinder));
 
-    auto cone = this->instantiateShape("plugins/libraytracer_shape_infinite_cone.so", ShapeParameters{
-        Math::Point3D(-35, 10, -30),
+    auto cone = this->instantiateShape("plugins/libraytracer_shape_cone.so", ShapeParameters{
+        Math::Point3D(.667, 0.5, -2),
         RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
         Math::Vector3D(1.0, 1.0, 3.0),
         Math::Vector3D(0.0, 1.0, 0.0),
@@ -100,6 +100,17 @@ RayTracer::Engine::Engine()
         1.8
     });
     this->_shapes.push_back(std::move(cone));
+
+    auto infiniteCone = this->instantiateShape("plugins/libraytracer_shape_infinite_cone.so", ShapeParameters{
+        Math::Point3D(-35, 10, -30),
+        RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
+        Math::Vector3D(1.0, 1.0, 3.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(1.0, 1.0, 1.0),
+        0.6,
+        1.8
+    });
+    this->_shapes.push_back(std::move(infiniteCone));
 
     auto torus = this->instantiateShape("plugins/libraytracer_shape_torus.so", ShapeParameters{
         Math::Point3D(0, 11.5, -22.5),
