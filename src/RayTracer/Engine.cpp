@@ -64,7 +64,7 @@ RayTracer::Engine::Engine()
 
     sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
         Math::Point3D(1.0, 0.0, -3.0),
-        RayTracer::Color(0, 0, 255, 255, Material(PLAIN)),
+        RayTracer::Color(0, 0, 255, 255, Material::Glass()),
         Math::Vector3D(1.0, 0.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
         Math::Vector3D(0.7, 0.7, 0.7)

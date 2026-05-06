@@ -21,7 +21,6 @@ enum MaterialType {
 
 struct Material {
     MaterialType type = PLAIN;
-    double transparency = 0.0;
     double ior = 1.0;
 
     Material() = default;
@@ -31,7 +30,6 @@ struct Material {
     static Material Glass(double ior = 1.5) {
         Material m;
         m.type = GLASS;
-        m.transparency = 1.0;
         m.ior = ior;
         return m;
     }
