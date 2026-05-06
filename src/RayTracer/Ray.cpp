@@ -6,6 +6,7 @@
 */
 
 #include "RayTracer/Ray.hpp"
+#include "RayTracer/Color.hpp"
 #include "RayTracer/IShape.hpp"
 #include "RayTracer/Lights.hpp"
 #include "Utils.hpp"
@@ -55,13 +56,16 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
         return result;
     }
 
-    if (closest.color.material == RayTracer::MIRROR) {
+    if (closest.color.material.type == RayTracer::MIRROR) {
         Math::Vector3D n = closest.normal.normalize();
         Math::Vector3D d = this->direction.normalize();
         Math::Vector3D reflDir = this->reflect(d, n);
         RayTracer::Ray reflRay(closest.point + n * 1e-4, reflDir);
         RayTracer::Color reflected = reflRay.traceRay(scene, lights, depth - 1);
         return reflected;
+    }
+    if (closest.color.material.type == RayTracer::GLASS) {
+        // TODO: handle light refraction
     }
     return this->computeLights(closest, scene, lights);
 }
