@@ -72,6 +72,8 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
             HitRecord shadowHit;
 
             if (shape->hits(shadowRay, shadowHit)) {
+                if (shadowHit.color.material.type == RayTracer::GLASS)
+                    continue;
                 if (shadowHit.t > 0.0 && shadowHit.t < distToLight) {
                     occluded = true;
                     break;

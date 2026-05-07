@@ -97,31 +97,29 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayT
     if (closest.color.material.type == RayTracer::GLASS) {
         Math::Vector3D n = closest.normal.normalize();
         Math::Vector3D d = this->direction.normalize();
-        float cosi = std::clamp(d.dot(n), -1.0, 1.0);
-        float ior = closest.color.material.ior;
-        bool entering = cosi < 0.0;
-        Math::Vector3D bias = n * 1e-4 * (entering ? 1.0 : -1.0);
+        bool outside = d.dot(n) < 0.0;
+        Math::Vector3D bias = n * 1e-4;
 
-        Math::Vector3D reflDir = this->reflect(d, n);
-        Ray reflRay(closest.point + bias, reflDir);
+        Math::Vector3D reflDir = reflect(d, n).normalize();
+        Ray reflRay(outside ? closest.point + bias : closest.point - bias, reflDir);
         Color reflection = reflRay.traceRay(scene, lights, depth - 1);
 
         Math::Vector3D refrDir;
         Color refraction(0, 0, 0, 255, Material(PLAIN));
-        if (refract(d, n, ior, refrDir)) {
-            Ray refrRay(closest.point - bias, refrDir);
+        if (refract(d, n, closest.color.material.ior, refrDir)) {
+            Ray refrRay(outside ? closest.point - bias : closest.point + bias, refrDir);
             refraction = refrRay.traceRay(scene, lights, depth - 1);
-        } else {
-            return reflection;
         }
 
-        float R0 = ((1.0 - ior) / (1.0 + ior)) * ((1.0 - ior) / (1.0 + ior));
-        float fresnel = R0 + (1.0 - R0) * pow(1.0 - std::fabs(cosi), 5.0);
-        Color direct = computeLights(closest, scene, lights);
+        float cosi = std::fabs(d.dot(n));
+        float ior = closest.color.material.ior;
+        float R0 = (1.0f - ior) / (1.0f + ior);
+        R0 *= R0;
+        float fresnel = R0 + (1.0f - R0) * std::pow(1.0f - cosi, 5.0f);
         return Color(
-            direct.r * 0.2 + reflection.r * fresnel + refraction.r * (1.0 - fresnel),
-            direct.g * 0.2 + reflection.g * fresnel + refraction.g * (1.0 - fresnel),
-            direct.b * 0.2 + reflection.b * fresnel + refraction.b * (1.0 - fresnel),
+            reflection.r * fresnel + refraction.r * (1.0 - fresnel),
+            reflection.g * fresnel + refraction.g * (1.0 - fresnel),
+            reflection.b * fresnel + refraction.b * (1.0 - fresnel),
             255);
     }
     return this->computeLights(closest, scene, lights);
