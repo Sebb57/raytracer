@@ -10,8 +10,10 @@
     #define ASHAPE_HPP_
 
 #include "RayTracer/Color.hpp"
+#include "RayTracer/AABB.hpp"
 #include "RayTracer/IShape.hpp"
 #include "Math.hpp"
+#include <optional>
 
 namespace RayTracer {
 
@@ -25,6 +27,7 @@ class AShape : public IShape {
         AShape() : _color(255, 255, 255, 255) {}
         AShape(const Math::Point3D& origin, const Color& color, Math::Vector3D vec) : _origin(origin), _color(color), _direction(vec) {}
         virtual ~AShape() = default;
+        std::optional<AABB> boundingBox() const override { return std::nullopt; }
         virtual void translate(const Math::Vector3D& vec) override;
         virtual void rotate(const Math::Vector3D& rotation) override;
 };

@@ -14,15 +14,41 @@
 #include <cfloat>
 #include <cmath>
 
+namespace {
+
+bool hitScene(const RayTracer::Ray& ray, const std::vector<RayTracer::IShape*>& infiniteShapes,
+    const RayTracer::BVH& bvh, double tMin, double tMax,RayTracer::HitRecord& closestHit)
+{
+    bool hitSomething = bvh.hits(ray, tMin, tMax, closestHit);
+    double closestT = tMax;
+
+    if (hitSomething)
+        closestT = closestHit.t;
+
+    for (RayTracer::IShape* shape : infiniteShapes) {
+        RayTracer::HitRecord rec;
+
+        if (shape->hits(ray, tMin, closestT, rec)) {
+            closestT = rec.t;
+            closestHit = rec;
+            hitSomething = true;
+        }
+    }
+    return hitSomething;
+}
+
+}
+
 RayTracer::Ray::Ray(Math::Point3D origin, Math::Vector3D direction) : origin(origin), direction(direction.normalize())
 {}
 
-RayTracer::Color RayTracer::Ray::computeLights(const RayTracer::HitRecord &hit, const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights)
+RayTracer::Color RayTracer::Ray::computeLights(const RayTracer::HitRecord &hit, const std::vector<RayTracer::IShape*> &infiniteShapes,
+    const RayTracer::BVH& bvh, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights)
 {
     RayTracer::Color color;
 
     for (const auto &light : lights)
-        color += light->compute(hit, scene);
+        color += light->compute(hit, infiniteShapes, bvh);
     return color;
 }
 
@@ -56,11 +82,11 @@ bool RayTracer::Ray::refract(const Math::Vector3D& d, const Math::Vector3D& n, d
 
 RayTracer::Color RayTracer::Ray::computeSky()
 {
-    Math::Vector3D dir = this->direction.normalize();
+    const Math::Vector3D& dir = this->direction;
     double t = 0.5 * (dir.y + 1.0);
 
-    RayTracer::Color skyBottom(82, 205, 217, 255, Material(PLAIN));
-    RayTracer::Color skyTop(255, 255, 255, 255, Material(PLAIN));
+    RayTracer::Color skyBottom(82, 205, 217, 255);
+    RayTracer::Color skyTop(255, 255, 255, 255);
 
     RayTracer::Color result;
     result.r = ((1 - t) * skyBottom.r + t * skyTop.r);
@@ -70,32 +96,33 @@ RayTracer::Color RayTracer::Ray::computeSky()
     return result;
 }
 
-RayTracer::Color RayTracer::Ray::computeMirror(RayTracer::HitRecord closest, const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
+RayTracer::Color RayTracer::Ray::computeMirror(const RayTracer::HitRecord& closest, const std::vector<RayTracer::IShape*>& infiniteShapes,
+    const RayTracer::BVH& bvh, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
 {
     Math::Vector3D n = closest.normal.normalize();
-    Math::Vector3D d = this->direction.normalize();
+    const Math::Vector3D& d = this->direction;
     Math::Vector3D reflDir = this->reflect(d, n);
     RayTracer::Ray reflRay(closest.point + n * 1e-4, reflDir);
-    RayTracer::Color reflected = reflRay.traceRay(scene, lights, depth - 1);
-    return reflected;
+    return reflRay.traceRay(infiniteShapes, bvh, lights, depth - 1);
 }
 
-RayTracer::Color RayTracer::Ray::computeGlass(RayTracer::HitRecord closest, const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
+RayTracer::Color RayTracer::Ray::computeGlass(const RayTracer::HitRecord& closest, const std::vector<RayTracer::IShape*>& infiniteShapes,
+    const RayTracer::BVH& bvh, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
 {
     Math::Vector3D n = closest.normal.normalize();
-    Math::Vector3D d = this->direction.normalize();
+    const Math::Vector3D& d = this->direction;
     bool outside = d.dot(n) < 0.0;
     Math::Vector3D bias = n * 1e-4;
 
-    Math::Vector3D reflDir = reflect(d, n).normalize();
+    Math::Vector3D reflDir = this->reflect(d, n).normalize();
     Ray reflRay(outside ? closest.point + bias : closest.point - bias, reflDir);
-    Color reflection = reflRay.traceRay(scene, lights, depth - 1);
+    Color reflection = reflRay.traceRay(infiniteShapes, bvh, lights, depth - 1);
 
     Math::Vector3D refrDir;
-    Color refraction(0, 0, 0, 255, Material(PLAIN));
+    Color refraction(0, 0, 0, 255);
     if (this->refract(d, n, closest.color.material.ior, refrDir)) {
         Ray refrRay(outside ? closest.point - bias : closest.point + bias, refrDir);
-        refraction = refrRay.traceRay(scene, lights, depth - 1);
+        refraction = refrRay.traceRay(infiniteShapes, bvh, lights, depth - 1);
     }
 
     float cosi = std::fabs(d.dot(n));
@@ -107,32 +134,24 @@ RayTracer::Color RayTracer::Ray::computeGlass(RayTracer::HitRecord closest, cons
         reflection.r * fresnel + refraction.r * (1.0 - fresnel),
         reflection.g * fresnel + refraction.g * (1.0 - fresnel),
         reflection.b * fresnel + refraction.b * (1.0 - fresnel),
-        255);
+        255
+    );
 }
 
-RayTracer::Color RayTracer::Ray::traceRay(const std::vector<std::unique_ptr<RayTracer::IShape>> &scene, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
+RayTracer::Color RayTracer::Ray::traceRay(const std::vector<RayTracer::IShape*> &infiniteShapes, const RayTracer::BVH& bvh,
+    const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
 {
     if (depth <= 0)
         return RayTracer::Color(0, 0, 0, 255, RayTracer::PLAIN);
     RayTracer::HitRecord closest;
-    double closestT = DBL_MAX;
-    bool hitSomething = false;
-
-    for (const auto& shape : scene) {
-        RayTracer::HitRecord rec;
-        if (shape->hits(*this, rec) && rec.t < closestT) {
-            closestT = rec.t;
-            closest = rec;
-            hitSomething = true;
-        }
-    }
+    bool hitSomething = hitScene(*this, infiniteShapes, bvh, 1e-6, DBL_MAX, closest);
 
     if (!hitSomething)
         return this->computeSky();
 
     if (closest.color.material.type == RayTracer::MIRROR)
-        return this->computeMirror(closest, scene, lights, depth);
+        return this->computeMirror(closest, infiniteShapes, bvh, lights, depth);
     if (closest.color.material.type == RayTracer::GLASS)
-        return this->computeGlass(closest, scene, lights, depth);
-    return this->computeLights(closest, scene, lights);
+        return this->computeGlass(closest, infiniteShapes, bvh, lights, depth);
+    return this->computeLights(closest, infiniteShapes, bvh, lights);
 }

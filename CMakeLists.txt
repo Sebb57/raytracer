@@ -15,6 +15,8 @@ set(RAYTRACER_COMMON_SOURCES
     src/Math/Point3D.cpp
     src/RayTracer/Color.cpp
     src/RayTracer/AShape.cpp
+    src/RayTracer/AABB.cpp
+    src/RayTracer/BVH.cpp
     src/RayTracer/Ray.cpp
     src/RayTracer/Rectangle3D.cpp
     src/RayTracer/Sphere.cpp
