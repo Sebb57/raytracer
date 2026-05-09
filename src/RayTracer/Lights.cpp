@@ -70,12 +70,17 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
         HitRecord shadowHit;
         bool occluded = bvh.hits(shadowRay, 1e-4, distToLight, shadowHit);
 
+        if (occluded && shadowHit.color.material.type == RayTracer::GLASS)
+            occluded = false;
+
         for (IShape* shape : infiniteShapes) {
             if (occluded)
                 break;
             HitRecord infiniteHit;
 
             if (shape->hits(shadowRay, 1e-4, distToLight, infiniteHit)) {
+                if (infiniteHit.color.material.type == RayTracer::GLASS)
+                    continue;
                 occluded = true;
                 break;
             }
