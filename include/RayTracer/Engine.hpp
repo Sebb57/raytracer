@@ -34,6 +34,7 @@ class Engine {
     std::vector<std::unique_ptr<ILight>> _lights;
     BVH _bvh;
     mutable std::shared_mutex _sceneMutex;
+    bool _cameraMoving = false;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
