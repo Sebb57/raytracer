@@ -37,12 +37,12 @@ RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, M
     : AShape(origin, color, direction.normalize()), _scale(scale)
 {}
 
-bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const
+bool RayTracer::Sphere::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
     Math::Vector3D axisX, axisY, axisZ;
     makeBasisFromUp(this->_direction, axisX, axisY, axisZ);
 
-    Math::Vector3D oc = ray.origin - _origin;
+    Math::Vector3D oc = ray.origin - this->_origin;
     auto toLocal = [&](const Math::Vector3D& v) {
         return Math::Vector3D(axisX.dot(v), axisY.dot(v), axisZ.dot(v));
     };
@@ -67,9 +67,9 @@ bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const
     double sqrtD = std::sqrt(discriminant);
 
     double t = (-b - sqrtD) / (2.0 * a);
-    if (t < 0)
+    if (t < tMin)
         t = (-b + sqrtD) / (2.0 * a);
-    if (t < 0)
+    if (t < tMin || t > tMax)
         return false;
 
     Math::Vector3D hitLocal = o + d * t;
@@ -93,6 +93,33 @@ bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const
     rec.color = this->_color;
 
     return true;
+}
+
+std::optional<RayTracer::AABB> RayTracer::Sphere::boundingBox() const
+{
+    Math::Vector3D axisX, axisY, axisZ;
+    makeBasisFromUp(this->_direction, axisX, axisY, axisZ);
+
+    const double extentX = std::sqrt(
+        (this->_scale.x * axisX.x) * (this->_scale.x * axisX.x) +
+        (this->_scale.y * axisY.x) * (this->_scale.y * axisY.x) +
+        (this->_scale.z * axisZ.x) * (this->_scale.z * axisZ.x)
+    );
+    const double extentY = std::sqrt(
+        (this->_scale.x * axisX.y) * (this->_scale.x * axisX.y) +
+        (this->_scale.y * axisY.y) * (this->_scale.y * axisY.y) +
+        (this->_scale.z * axisZ.y) * (this->_scale.z * axisZ.y)
+    );
+    const double extentZ = std::sqrt(
+        (this->_scale.x * axisX.z) * (this->_scale.x * axisX.z) +
+        (this->_scale.y * axisY.z) * (this->_scale.y * axisY.z) +
+        (this->_scale.z * axisZ.z) * (this->_scale.z * axisZ.z)
+    );
+
+    return AABB(
+        Math::Point3D(this->_origin.x - extentX, this->_origin.y - extentY, this->_origin.z - extentZ),
+        Math::Point3D(this->_origin.x + extentX, this->_origin.y + extentY, this->_origin.z + extentZ)
+    );
 }
 
 extern "C" {

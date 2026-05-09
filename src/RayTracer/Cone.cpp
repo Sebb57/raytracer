@@ -8,13 +8,14 @@
 #include "constants.hpp"
 #include "RayTracer/Cone.hpp"
 #include "RayTracer/ShapeParameters.hpp"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
 RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _height(height)
 {}
 
-bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
+bool RayTracer::Cone::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
     const double epsilon = 1e-6;
 
@@ -30,7 +31,7 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
     const double discriminant = b * b - 4 * a * c;
 
     bool hit = false;
-    double closestT = std::numeric_limits<double>::max();
+    double closestT = tMax;
     HitRecord tempRec;
 
     if (discriminant >= 0 && std::abs(a) > epsilon) {
@@ -39,11 +40,11 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
         const double t1 = (-b + sqrtDiscriminant) / (2*a);
 
         for (double t : {t0, t1}) {
-            if (t <= epsilon || t >= closestT)
+            if (t <= std::max(tMin, epsilon) || t >= closestT)
                 continue;
 
             Math::Point3D point = ray.at(t);
-            double localY = point.y - _origin.y;
+            double localY = point.y - this->_origin.y;
 
             if (localY > 0.0 || localY < -this->_height)
                 continue;
@@ -62,14 +63,14 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
         }
     }
 
-    const double capY = _origin.y - this->_height;
+    const double capY = this->_origin.y - this->_height;
     if (std::abs(ray.direction.y) > epsilon) {
         const double tCap = (capY - ray.origin.y) / ray.direction.y;
 
-        if (tCap > epsilon && tCap < closestT) {
+        if (tCap > std::max(tMin, epsilon) && tCap < closestT) {
             Math::Point3D point = ray.at(tCap);
-            const double dx = point.x - _origin.x;
-            const double dz = point.z - _origin.z;
+            const double dx = point.x - this->_origin.x;
+            const double dz = point.z - this->_origin.z;
 
             if (dx * dx + dz * dz <= this->_radius * this->_radius) {
                 closestT = tCap;
@@ -87,6 +88,14 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
     if (hit)
         rec = tempRec;
     return hit;
+}
+
+std::optional<RayTracer::AABB> RayTracer::Cone::boundingBox() const
+{
+    return AABB(
+        Math::Point3D(this->_origin.x - this->_radius, this->_origin.y - this->_height, this->_origin.z - this->_radius),
+        Math::Point3D(this->_origin.x + this->_radius, this->_origin.y, this->_origin.z + this->_radius)
+    );
 }
 
 extern "C" {

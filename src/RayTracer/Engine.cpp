@@ -13,6 +13,7 @@
 #include "RayTracer/ThreadPool.hpp"
 #include <algorithm>
 #include <atomic>
+#include <shared_mutex>
 #include <stdexcept>
 #include <vector>
 
@@ -38,6 +39,22 @@ std::unique_ptr<RayTracer::IShape> RayTracer::Engine::instantiateShape(const std
     ShapeFactory create = library.loadFunction<ShapeFactory>("create");
 
     return std::unique_ptr<IShape>(create(parameters));
+}
+
+void RayTracer::Engine::rebuildBVH()
+{
+    std::unique_lock<std::shared_mutex> lock(this->_sceneMutex);
+
+    this->_boundedShapes.clear();
+    this->_infiniteShapes.clear();
+
+    for (const auto& shape : this->_shapes) {
+        if (shape->boundingBox().has_value())
+            this->_boundedShapes.push_back(shape.get());
+        else
+            this->_infiniteShapes.push_back(shape.get());
+    }
+    this->_bvh.build(this->_boundedShapes);
 }
 
 RayTracer::Engine::Engine()
@@ -76,6 +93,15 @@ RayTracer::Engine::Engine()
         Math::Vector3D(5.0, 0.0, 3.0),
         Math::Vector3D(0.0, 1.0, 0.0),
         Math::Vector3D(2.0, 3.0, 1.0)
+    });
+    this->_shapes.push_back(std::move(sphere));
+
+    sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
+        Math::Point3D(0, 0.5, -3.0),
+        RayTracer::Color(0, 0, 255, 255, RayTracer::PLAIN),
+        Math::Vector3D(1.0, 0.0, 0.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(0.8, 0.8, 0.8)
     });
     this->_shapes.push_back(std::move(sphere));
 
@@ -143,6 +169,8 @@ RayTracer::Engine::Engine()
         0.22,
         RayTracer::Color(0, 0, 255, 255)
     ));
+
+    this->rebuildBVH();
 }
 
 void RayTracer::Engine::start()
@@ -164,6 +192,8 @@ void RayTracer::Engine::start()
     int workerCount = std::min(pool.size(), totalTiles);
 
     const auto renderTile = [this, width, height, invWidth, invHeight, tilesX, totalTiles, &colorsBuffer, &nextTile]() {
+        std::shared_lock<std::shared_mutex> lock(this->_sceneMutex);
+
         while (true) {
             int tileIndex = nextTile.fetch_add(1, std::memory_order_relaxed);
 
@@ -182,7 +212,7 @@ void RayTracer::Engine::start()
                     double u = x * invWidth;
                     RayTracer::Ray ray = this->_camera->ray(u, v);
 
-                    colorsBuffer[offset + x] = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
+                    colorsBuffer[offset + x] = ray.traceRay(this->_infiniteShapes, this->_bvh, this->_lights, RAYDEPTH);
                 }
             }
         }

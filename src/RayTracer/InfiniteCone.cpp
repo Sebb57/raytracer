@@ -8,13 +8,14 @@
 #include "constants.hpp"
 #include "RayTracer/InfiniteCone.hpp"
 #include "RayTracer/ShapeParameters.hpp"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
 RayTracer::InfiniteCone::InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _height(height)
 {}
 
-bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
+bool RayTracer::InfiniteCone::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
     const double epsilon = 1e-6;
 
@@ -30,7 +31,7 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
     const double discriminant = b * b - 4 * a * c;
 
     bool hit = false;
-    double closestT = std::numeric_limits<double>::max();
+    double closestT = tMax;
     HitRecord tempRec;
 
     if (discriminant >= 0 && std::abs(a) > epsilon) {
@@ -39,7 +40,7 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
         const double t1 = (-b + sqrtDiscriminant) / (2*a);
 
         for (double t : {t0, t1}) {
-            if (t <= epsilon || t >= closestT)
+            if (t <= std::max(tMin, epsilon) || t >= closestT)
                 continue;
 
             Math::Point3D point = ray.at(t);
@@ -60,6 +61,11 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
     if (hit)
         rec = tempRec;
     return hit;
+}
+
+std::optional<RayTracer::AABB> RayTracer::InfiniteCone::boundingBox() const
+{
+    return std::nullopt;
 }
 
 extern "C" {
