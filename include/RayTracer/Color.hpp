@@ -9,11 +9,35 @@
 #ifndef COLOR_HPP_
     #define COLOR_HPP_
 
+#include "Math/Vector3D.hpp"
+
 namespace RayTracer {
 
 enum MaterialType {
     PLAIN = 1,
-    MIRROR = 2
+    MIRROR = 2,
+    GLASS = 3
+};
+
+struct Material {
+    MaterialType type = PLAIN;
+    double ior = 1.0;
+
+    Material() = default;
+    Material(MaterialType type) : type(type) {}
+    ~Material() = default;
+
+    static Material Glass(double ior = 1.5) {
+        Material m;
+        m.type = GLASS;
+        m.ior = ior;
+        return m;
+    }
+    static Material Mirror() {
+        Material m;
+        m.type = MIRROR;
+        return m;
+    }
 };
 
 struct Color {
@@ -22,10 +46,10 @@ struct Color {
     double b = 0;
     double a = 255;
 
-    int material = PLAIN;
+    Material material;
 
     Color() = default;
-    Color(double r, double g, double b, double a, MaterialType material);
+    Color(double r, double g, double b, double a, Material material);
     Color(double r, double g, double b, double a);
     ~Color() = default;
 
