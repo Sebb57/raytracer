@@ -160,7 +160,7 @@ Math::Vector3D Parser::setVector(const libconfig::Setting& settings, double defa
 Color Parser::setColor(const libconfig::Setting& settings)
 {
     double r = 0.0, g = 0.0, b = 0.0, a = 255.0;
-    int material = PLAIN;
+    Material material;
 
     if (settings.exists("color")) {
         const auto& color = settings["color"];
@@ -171,12 +171,24 @@ Color Parser::setColor(const libconfig::Setting& settings)
     }
 
     if (settings.exists("material")) {
-        settings.lookupValue("material", material);
-        if (material != PLAIN && material != MIRROR)
-            material = PLAIN;
+        int materialType = PLAIN;
+        settings.lookupValue("material", materialType);
+
+        switch (materialType) {
+            case MIRROR:
+                material = Material::Mirror();
+                break;
+            case GLASS: {
+                material = Material::Glass(1.5);
+                break;
+            }
+            default:
+                material = Material();
+                break;
+        }
     }
 
-    return Color(r, g, b, a, (MaterialType)material);
+    return Color(r, g, b, a, material);
 }
 
 void Parser::fillShapeParameters(const libconfig::Setting& settings, ShapeDef& def, const std::string& path)
