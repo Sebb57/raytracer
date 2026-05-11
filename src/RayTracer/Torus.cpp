@@ -86,22 +86,32 @@ std::optional<double> solveQuartic(double b, double c, double d, double e, doubl
 }
 }
 
-RayTracer::Torus::Torus(Math::Point3D origin, const RayTracer::Color& color, double radius, double width) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _width(width)
-{}
-
 bool RayTracer::Torus::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
-    Math::Vector3D oc = ray.origin - this->_origin;
-    Math::Vector3D dir  = ray.direction;
+    Math::Vector3D axis = this->_direction.normalize();
+    if (axis.length() <= HIT_EPSILON)
+        axis = Math::Vector3D(0.0, 1.0, 0.0);
 
-    double R = this->_radius;
-    double r = this->_width;
+    Math::Vector3D tmpUp = std::abs(axis.y) < 0.999 ? Math::Vector3D(0.0, 1.0, 0.0) : Math::Vector3D(1.0, 0.0, 0.0);
+    Math::Vector3D u = Math::Vector3D::cross(tmpUp, axis).normalize();
+    Math::Vector3D v = Math::Vector3D::cross(axis, u).normalize();
+
+    const Math::Vector3D ocWorld = ray.origin - this->_origin;
+    const Math::Vector3D dirWorld = ray.direction;
+
+    const Math::Vector3D oc(ocWorld.dot(u), ocWorld.dot(axis), ocWorld.dot(v));
+    const Math::Vector3D dir(dirWorld.dot(u), dirWorld.dot(axis), dirWorld.dot(v));
+
+    const double R = this->_scale.x;
+    const double r = this->_scale.y;
 
     double O  = oc.dot(oc);
     double D  = dir.dot(dir);
     double OD = oc.dot(dir);
 
     double a = D * D;
+    if (std::abs(a) < HIT_EPSILON)
+        return false;
     double b = 4.0 * D * OD;
     double c = 2.0 * D * (O - r*r + R*R) + 4.0 * OD * OD - 4.0 * R*R * (dir.x*dir.x + dir.z*dir.z);
     double d = 4.0 * OD * (O - r*r + R*R) - 8.0 * R*R * (oc.x*dir.x + oc.z*dir.z);
@@ -129,17 +139,28 @@ bool RayTracer::Torus::hits(const Ray& ray, double tMin, double tMax, HitRecord&
     rec.t = t;
     rec.color = this->_color;
     rec.point = ray.at(t);
-    rec.normal = normal.normalize();
+    const Math::Vector3D normalWorld = (u * normal.x) + (axis * normal.y) + (v * normal.z);
+    rec.normal = normalWorld.normalize();
+    if (rec.normal.dot(ray.direction) > 0.0)
+        rec.normal *= -1;
     return true;
 }
 
 std::optional<RayTracer::AABB> RayTracer::Torus::boundingBox() const
 {
-    const double extentXZ = this->_radius + this->_width;
+    Math::Vector3D axis = this->_direction.normalize();
+    if (axis.length() <= HIT_EPSILON)
+        axis = Math::Vector3D(0.0, 1.0, 0.0);
+
+    const double R = this->_scale.x;
+    const double r = this->_scale.y;
+    const double extentX = R * std::sqrt(std::max(0.0, 1.0 - axis.x * axis.x)) + r;
+    const double extentY = R * std::sqrt(std::max(0.0, 1.0 - axis.y * axis.y)) + r;
+    const double extentZ = R * std::sqrt(std::max(0.0, 1.0 - axis.z * axis.z)) + r;
 
     return AABB(
-        Math::Point3D(this->_origin.x - extentXZ, this->_origin.y - this->_width, this->_origin.z - extentXZ),
-        Math::Point3D(this->_origin.x + extentXZ, this->_origin.y + this->_width, this->_origin.z + extentXZ)
+        Math::Point3D(this->_origin.x - extentX, this->_origin.y - extentY, this->_origin.z - extentZ),
+        Math::Point3D(this->_origin.x + extentX, this->_origin.y + extentY, this->_origin.z + extentZ)
     );
 }
 
@@ -154,8 +175,8 @@ extern "C" {
         return new RayTracer::Torus(
             parameters.origin,
             parameters.color,
-            parameters.radius,
-            parameters.width
+            parameters.direction,
+            parameters.scale
         );
     }
 }

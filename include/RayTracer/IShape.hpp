@@ -27,6 +27,7 @@ class IShape {
         virtual std::optional<AABB> boundingBox() const = 0;
         virtual void translate(const Math::Vector3D& vec) = 0;
         virtual void rotate(const Math::Vector3D& rotation) = 0;
+        virtual void scale(const Math::Vector3D& scaler) = 0;
     };
 
 }

@@ -18,6 +18,8 @@
 
 namespace RayTracer {
 
+void setCameraMoving(bool moved);
+
 struct HitRecord;
 class IShape;
 

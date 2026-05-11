@@ -111,9 +111,7 @@ RayTracer::Engine::Engine()
         RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
         Math::Vector3D(1.0, 1.0, 3.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        0.6,
-        1.8
+        Math::Vector3D(0.6, 1.8, 0.6)
     });
     this->_shapes.push_back(std::move(cylinder));
 
@@ -122,9 +120,7 @@ RayTracer::Engine::Engine()
         RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
         Math::Vector3D(1.0, 1.0, 3.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        0.6,
-        1.8
+        Math::Vector3D(0.6, 1.8, 0.6)
     });
     this->_shapes.push_back(std::move(cone));
 
@@ -133,21 +129,16 @@ RayTracer::Engine::Engine()
         RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
         Math::Vector3D(1.0, 1.0, 3.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        0.6,
-        1.8
+        Math::Vector3D(0.6, 1.8, 0.6)
     });
     this->_shapes.push_back(std::move(infiniteCone));
 
     auto torus = this->instantiateShape("plugins/libraytracer_shape_torus.so", ShapeParameters{
         Math::Point3D(0, 11.5, -22.5),
         RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
-        Math::Vector3D(1.0, 1.0, 3.0),
+        Math::Vector3D(2.0, -6.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        5,
-        1,
-        0.5
+        Math::Vector3D(5.0, 0.5, 5.0)
     });
     this->_shapes.push_back(std::move(torus));
 
@@ -233,18 +224,30 @@ void RayTracer::Engine::start()
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
         this->_graphic->savePPM("test");
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Left)
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Left) {
+        this->_cameraMoving = true;
         this->_camera->moveLeft();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Right)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Right) {
+        this->_cameraMoving = true;
         this->_camera->moveRight();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Z)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Z) {
+        this->_cameraMoving = true;
         this->_camera->moveForward();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S) {
+        this->_cameraMoving = true;
         this->_camera->moveBackward();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Up)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Up) {
+        this->_cameraMoving = true;
         this->_camera->moveUp();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Down)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Down) {
+        this->_cameraMoving = true;
         this->_camera->moveDown();
+    }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
         this->_camera->switchViewMode();
 }
@@ -264,8 +267,10 @@ void RayTracer::Engine::display()
             this->handleEvent(event);
         }
         if (clock.getElapsedTime().asSeconds() >= frameTime) {
+            RayTracer::setCameraMoving(this->_cameraMoving);
             this->start();
             this->_graphic->display();
+            this->_cameraMoving = false;
             clock.restart();
         }
     }
