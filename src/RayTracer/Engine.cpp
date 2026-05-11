@@ -71,7 +71,7 @@ RayTracer::Engine::Engine()
     for (const auto& shapeDef : scene.shapeDefs) {
         this->_shapes.push_back(this->instantiateShape(shapeDef.path, shapeDef.params));
     }
-
+    
     this->_lights = std::move(scene.lights);
     this->rebuildBVH();
 }

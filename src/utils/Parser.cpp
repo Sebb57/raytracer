@@ -97,7 +97,7 @@ ShapeDef Parser::parseSphere(const libconfig::Setting& sphereSettings)
 {
     ShapeDef def;
     fillShapeParameters(sphereSettings, def, "plugins/libraytracer_shape_sphere.so");
-    sphereSettings.lookupValue("radius", def.params.radius);
+    // sphereSettings.lookupValue("radius", def.params.radius);
     return def;
 }
 
@@ -112,8 +112,8 @@ ShapeDef Parser::parseCylinder(const libconfig::Setting& cylinderSettings)
 {
     ShapeDef def;
     fillShapeParameters(cylinderSettings, def, "plugins/libraytracer_shape_cylinder.so");
-    cylinderSettings.lookupValue("radius", def.params.radius);
-    cylinderSettings.lookupValue("height", def.params.height);
+    // cylinderSettings.lookupValue("radius", def.params.radius);
+    // cylinderSettings.lookupValue("height", def.params.height);
     return def;
 }
 
@@ -121,8 +121,8 @@ ShapeDef Parser::parseCone(const libconfig::Setting& coneSettings)
 {
     ShapeDef def;
     fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_infinite_cone.so");
-    coneSettings.lookupValue("radius", def.params.radius);
-    coneSettings.lookupValue("height", def.params.height);
+    // coneSettings.lookupValue("radius", def.params.radius);
+    // coneSettings.lookupValue("height", def.params.height);
     return def;
 }
 
@@ -130,9 +130,9 @@ ShapeDef Parser::parseTorus(const libconfig::Setting& torusSettings)
 {
     ShapeDef def;
     fillShapeParameters(torusSettings, def, "plugins/libraytracer_shape_torus.so");
-    torusSettings.lookupValue("radius", def.params.radius);
-    torusSettings.lookupValue("height", def.params.height);
-    torusSettings.lookupValue("width", def.params.width);
+    // torusSettings.lookupValue("radius", def.params.radius);
+    // torusSettings.lookupValue("height", def.params.height);
+    // torusSettings.lookupValue("width", def.params.width);
     return def;
 }
 
