@@ -59,6 +59,10 @@ RayTracer::SFML::SFML(std::string title)
 
 void RayTracer::SFML::drawPixel(double x, double y, Color color)
 {
+    auto size = _renderImage->getSize();
+
+    if (x < 0 || y < 0 || x >= (int)size.x || y >= (int)size.y)
+        return;
     this->_renderImage->setPixel(x, y, sf::Color(std::clamp(color.r, 0., 255.), std::clamp(color.g, 0., 255.), std::clamp(color.b, 0., 255.), color.a));
 }
 

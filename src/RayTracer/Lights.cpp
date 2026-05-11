@@ -38,7 +38,7 @@ Math::Vector3D randomInSphere()
     return Math::Vector3D(x, y, z);
 }
 
-RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
+RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const
 {
     const RayTracer::Color mixedColor = RayTracer::Color::mixColor(hit.color, this->_color);
     const Math::Point3D shadowOrigin = hit.point + hit.normal * 1e-4;
@@ -67,15 +67,22 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
         shadowRay.origin = shadowOrigin;
         shadowRay.direction = lightDirection;
 
-        bool occluded = false;
-        for (const auto &shape : scene) {
-            HitRecord shadowHit;
+        HitRecord shadowHit;
+        bool occluded = bvh.hits(shadowRay, 1e-4, distToLight, shadowHit);
 
-            if (shape->hits(shadowRay, shadowHit)) {
-                if (shadowHit.t > 0.0 && shadowHit.t < distToLight) {
-                    occluded = true;
-                    break;
-                }
+        if (occluded && shadowHit.color.material.type == RayTracer::GLASS)
+            occluded = false;
+
+        for (IShape* shape : infiniteShapes) {
+            if (occluded)
+                break;
+            HitRecord infiniteHit;
+
+            if (shape->hits(shadowRay, 1e-4, distToLight, infiniteHit)) {
+                if (infiniteHit.color.material.type == RayTracer::GLASS)
+                    continue;
+                occluded = true;
+                break;
             }
         }
         if (!occluded)
@@ -85,8 +92,9 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
     return mixedColor * (this->_intensity * (visibleLight / LIGHTSAMPLES));
 }
 
-RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const
+RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const
 {
-    (void)scene;
+    (void)infiniteShapes;
+    (void)bvh;
     return RayTracer::Color::mixColor(hit.color, this->_color) * this->_intensity;
 }

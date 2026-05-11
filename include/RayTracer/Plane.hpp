@@ -15,6 +15,7 @@
 #include "RayTracer/Color.hpp"
 #include "RayTracer/Ray.hpp"
 #include <cmath>
+#include <optional>
 
 namespace RayTracer {
 
@@ -27,7 +28,8 @@ class Plane : public AShape {
 
         Plane(const Math::Point3D p, Math::Vector3D n, const Color& color, Math::Vector3D direction);
 
-        bool hits(const Ray& ray, HitRecord& rec) const override;
+        bool hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const override;
+        std::optional<AABB> boundingBox() const override;
 };
 
 }

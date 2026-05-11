@@ -14,6 +14,7 @@
 #include "RayTracer/AShape.hpp"
 #include "RayTracer/Color.hpp"
 #include "RayTracer/Ray.hpp"
+#include <optional>
 
 namespace RayTracer {
 
@@ -26,7 +27,8 @@ class InfiniteCone : public AShape {
         InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height);
         ~InfiniteCone() = default;
 
-        bool hits(const Ray& ray, HitRecord& rec) const override;
+        bool hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const override;
+        std::optional<AABB> boundingBox() const override;
 };
 
 }
