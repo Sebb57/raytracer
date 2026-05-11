@@ -22,12 +22,14 @@ class AShape : public IShape {
         Math::Point3D _origin;
         Color _color;
         Math::Vector3D _direction;
+        std::size_t _transformCount = 0;
 
     public:
         AShape() : _color(255, 255, 255, 255) {}
         AShape(const Math::Point3D& origin, const Color& color, Math::Vector3D vec) : _origin(origin), _color(color), _direction(vec) {}
         virtual ~AShape() = default;
         std::optional<AABB> boundingBox() const override { return std::nullopt; }
+        std::size_t transformCount() const override { return this->_transformCount; }
         virtual void translate(const Math::Vector3D& vec) override;
         virtual void rotate(const Math::Vector3D& rotation) override;
 };
