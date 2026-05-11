@@ -11,11 +11,14 @@
 
 #include "Math/Point3D.hpp"
 #include "Math/Vector3D.hpp"
+#include "RayTracer/BVH.hpp"
 #include "RayTracer/Color.hpp"
 #include <memory>
 #include <vector>
 
 namespace RayTracer {
+
+void setCameraMoving(bool moved);
 
 struct HitRecord;
 class IShape;
@@ -24,7 +27,7 @@ class ILight {
     public:
         ILight() = default;
         virtual ~ILight() = default;
-        virtual Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const = 0;
+        virtual Color compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const = 0;
 };
 
 class ALight : public ILight {
@@ -43,14 +46,14 @@ class DirectLight : public ALight {
     public:
         DirectLight(double intensity, const Color& color, Math::Point3D pos, double radius) : ALight(intensity, color), _pos(pos), _radius(radius) {}
 
-        Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const final;
+        Color compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const final;
 };
 
 class AmbientLight : public ALight {
     public:
         AmbientLight(double intensity, const Color& color) : ALight(intensity, color) {}
 
-        Color compute(const HitRecord& hit, const std::vector<std::unique_ptr<IShape>> &scene) const final;
+        Color compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const final;
 };
 
 }

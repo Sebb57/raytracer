@@ -11,11 +11,13 @@
 
 #include "Graphics/IGraphic.hpp"
 #include "DynamicLibrary.hpp"
+#include "RayTracer/BVH.hpp"
 #include "RayTracer/Camera.hpp"
 #include "RayTracer/IShape.hpp"
 #include "RayTracer/Lights.hpp"
 #include "RayTracer/ShapeParameters.hpp"
 #include <memory>
+#include <shared_mutex>
 #include <vector>
 
 namespace RayTracer {
@@ -27,10 +29,16 @@ class Engine {
     std::unique_ptr<Camera> _camera;
     std::vector<std::unique_ptr<DynamicLibrary>> _shapeLibraries;
     std::vector<std::unique_ptr<IShape>> _shapes;
+    std::vector<IShape*> _infiniteShapes;
+    std::vector<IShape*> _boundedShapes;
     std::vector<std::unique_ptr<ILight>> _lights;
+    BVH _bvh;
+    mutable std::shared_mutex _sceneMutex;
+    bool _cameraMoving = false;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
+    void rebuildBVH();
 
     public:
         Engine();

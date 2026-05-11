@@ -8,15 +8,18 @@
 #include "constants.hpp"
 #include "RayTracer/InfiniteCone.hpp"
 #include "RayTracer/ShapeParameters.hpp"
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
 
-bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
+bool RayTracer::InfiniteCone::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
     const double epsilon = 1e-6;
+    const double radius = this->_scale.x;
+    const double height = this->_scale.y;
 
-    if (this->_scale.y <= 0.0 || this->_scale.x <= 0.0)
+    if (height <= 0.0 || radius <= 0.0)
         return false;
 
     Math::Vector3D axis = this->_direction.normalize();
@@ -33,14 +36,15 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
     const Math::Vector3D oc(ocWorld.dot(u), -ocWorld.dot(axis), ocWorld.dot(v));
     const Math::Vector3D dir(dirWorld.dot(u), -dirWorld.dot(axis), dirWorld.dot(v));
 
-    const double angleValue = std::pow(this->_scale.x / this->_scale.y, 2);
-    const double a = std::pow(dir.x, 2) + std::pow(dir.z, 2) - std::pow(dir.y, 2) * angleValue;
+    double angleValue = radius / height;
+    angleValue *= angleValue;
+    const double a = dir.x * dir.x + dir.z * dir.z - dir.y * dir.y * angleValue;
     const double b = 2 * (oc.x * dir.x + oc.z * dir.z - oc.y * dir.y * angleValue);
-    const double c = std::pow(oc.x, 2) + std::pow(oc.z, 2) - std::pow(oc.y, 2) * angleValue;
-    const double discriminant = std::pow(b, 2) - 4 * a * c;
+    const double c = oc.x * oc.x + oc.z * oc.z - oc.y * oc.y * angleValue;
+    const double discriminant = b * b - 4 * a * c;
 
     bool hit = false;
-    double closestT = std::numeric_limits<double>::max();
+    double closestT = tMax;
     HitRecord tempRec;
 
     if (discriminant >= 0 && std::abs(a) > epsilon) {
@@ -49,7 +53,7 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
         const double t1 = (-b + sqrtDiscriminant) / (2*a);
 
         for (double t : {t0, t1}) {
-            if (t <= epsilon || t >= closestT)
+            if (t <= std::max(tMin, epsilon) || t >= closestT)
                 continue;
 
             Math::Point3D point = ray.at(t);
@@ -70,31 +74,14 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
         }
     }
 
-    // const double capY = _origin.y - this->this->_scale.y;
-    // if (std::abs(ray.direction.y) > epsilon) {
-    //     const double tCap = (capY - ray.origin.y) / ray.direction.y;
-
-    //     if (tCap > epsilon && tCap < closestT) {
-    //         Math::Point3D point = ray.at(tCap);
-    //         const double dx = point.x - _origin.x;
-    //         const double dz = point.z - _origin.z;
-
-    //         if (std::pow(dx, 2) + std::pow(dz, 2) <= std::pow(this->this->_scale.x, 2)) {
-    //             closestT = tCap;
-    //             hit = true;
-    //             tempRec.t = tCap;
-    //             tempRec.point = point;
-    //             tempRec.normal = Math::Vector3D(0, -1, 0);
-    //             if (tempRec.normal.dot(ray.direction) > 0.0)
-    //                 tempRec.normal *= -1;
-    //             tempRec.color = this->_color;
-    //         }
-    //     }
-    // }
-
     if (hit)
         rec = tempRec;
     return hit;
+}
+
+std::optional<RayTracer::AABB> RayTracer::InfiniteCone::boundingBox() const
+{
+    return std::nullopt;
 }
 
 extern "C" {

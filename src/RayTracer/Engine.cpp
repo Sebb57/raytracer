@@ -8,11 +8,13 @@
 #include "Graphics/SFML.hpp"
 #include "DynamicLibrary.hpp"
 #include "RayTracer/Engine.hpp"
+#include "Math.hpp"
 #include "RayTracer/Lights.hpp"
 #include "constants.hpp"
 #include "RayTracer/ThreadPool.hpp"
 #include <algorithm>
 #include <atomic>
+#include <shared_mutex>
 #include <stdexcept>
 #include <vector>
 
@@ -40,6 +42,22 @@ std::unique_ptr<RayTracer::IShape> RayTracer::Engine::instantiateShape(const std
     return std::unique_ptr<IShape>(create(parameters));
 }
 
+void RayTracer::Engine::rebuildBVH()
+{
+    std::unique_lock<std::shared_mutex> lock(this->_sceneMutex);
+
+    this->_boundedShapes.clear();
+    this->_infiniteShapes.clear();
+
+    for (const auto& shape : this->_shapes) {
+        if (shape->boundingBox().has_value())
+            this->_boundedShapes.push_back(shape.get());
+        else
+            this->_infiniteShapes.push_back(shape.get());
+    }
+    this->_bvh.build(this->_boundedShapes);
+}
+
 RayTracer::Engine::Engine()
 {
     this->_graphic = std::make_unique<SFML>("Raytracer");
@@ -52,58 +70,72 @@ RayTracer::Engine::Engine()
     );
 
     // TODO: remove this when file parser is done
-    // auto sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
-    //     Math::Point3D(-1.2, 0.0, -3.0),
-    //     RayTracer::Color(255, 140, 120, 255, RayTracer::MIRROR),
-    //     Math::Vector3D(1.0, 0.0, 0.0),
-    //     Math::Vector3D(0.0, 1.0, 0.0),
-    //     Math::Vector3D(0.7, 0.7, 0.7)
-    // });
-    // this->_shapes.push_back(std::move(sphere));
+    auto sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
+        Math::Point3D(-1.2, 0.0, -3.0),
+        RayTracer::Color(255, 140, 120, 255, Material::Mirror()),
+        Math::Vector3D(1.0, 0.0, 0.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(0.7, 0.7, 0.7)
+    });
+    this->_shapes.push_back(std::move(sphere));
 
-    // sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
-    //     Math::Point3D(1.0, 0.0, -3.0),
-    //     RayTracer::Color(0, 0, 255, 255, RayTracer::PLAIN),
-    //     Math::Vector3D(1.0, 0.0, 0.0),
-    //     Math::Vector3D(0.0, 1.0, 0.0),
-    //     Math::Vector3D(0.7, 0.7, 0.7)
-    // });
-    // this->_shapes.push_back(std::move(sphere));
+    sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
+        Math::Point3D(1.0, 0.0, -3.0),
+        RayTracer::Color(0, 0, 255, 255, Material::Glass()),
+        Math::Vector3D(1.0, 0.0, 0.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(0.7, 0.7, 0.7)
+    });
+    this->_shapes.push_back(std::move(sphere));
 
-    // sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
-    //     Math::Point3D(-3.0, -1.5, -3.0),
-    //     RayTracer::Color(120, 180, 255, 255, RayTracer::PLAIN),
-    //     Math::Vector3D(5.0, 0.0, 3.0),
-    //     Math::Vector3D(0.0, 1.0, 0.0),
-    //     Math::Vector3D(2.0, 3.0, 1.0)
-    // });
-    // this->_shapes.push_back(std::move(sphere));
+    sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
+        Math::Point3D(-3.0, -1.5, -3.0),
+        RayTracer::Color(120, 180, 255, 255, Material(PLAIN)),
+        Math::Vector3D(5.0, 0.0, 3.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(2.0, 3.0, 1.0)
+    });
+    this->_shapes.push_back(std::move(sphere));
 
-    // auto cylinder = this->instantiateShape("plugins/libraytracer_shape_cylinder.so", ShapeParameters{
-    //     Math::Point3D(-2.5, 0.5, -3.0),
-    //     RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
-    //     Math::Vector3D(1.0, 1.0, 3.0),
-    //     Math::Vector3D(0.0, 1.0, 0.0),
-    //     Math::Vector3D(1.0, 1.0, 1.0),
-    //     0.6,
-    //     1.8
-    // });
-    // this->_shapes.push_back(std::move(cylinder));
+    sphere = this->instantiateShape("plugins/libraytracer_shape_sphere.so", ShapeParameters{
+        Math::Point3D(0, 0.5, -3.0),
+        RayTracer::Color(0, 0, 255, 255, RayTracer::PLAIN),
+        Math::Vector3D(1.0, 0.0, 0.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(0.8, 0.8, 0.8)
+    });
+    this->_shapes.push_back(std::move(sphere));
 
-    // auto cone = this->instantiateShape("plugins/libraytracer_shape_infinite_cone.so", ShapeParameters{
-    //     Math::Point3D(5, 3, -3),
-    //     RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
-    //     Math::Vector3D(-1.0, 6.0, -7.0),
-    //     Math::Vector3D(0.0, 1.0, 0.0),
-    //     Math::Vector3D(1.0, 1.0, 1.0),
-    //     0.6,
-    //     1.8
-    // });
-    // this->_shapes.push_back(std::move(cone));
+    auto cylinder = this->instantiateShape("plugins/libraytracer_shape_cylinder.so", ShapeParameters{
+        Math::Point3D(-2.5, 0.5, -3.0),
+        RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
+        Math::Vector3D(1.0, 1.0, 3.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(0.6, 1.8, 0.6)
+    });
+    this->_shapes.push_back(std::move(cylinder));
+
+    auto cone = this->instantiateShape("plugins/libraytracer_shape_cone.so", ShapeParameters{
+        Math::Point3D(.667, 0.5, -2),
+        RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
+        Math::Vector3D(1.0, 1.0, 3.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(0.6, 1.8, 0.6)
+    });
+    this->_shapes.push_back(std::move(cone));
+
+    auto infiniteCone = this->instantiateShape("plugins/libraytracer_shape_infinite_cone.so", ShapeParameters{
+        Math::Point3D(-35, 10, -30),
+        RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
+        Math::Vector3D(1.0, 1.0, 3.0),
+        Math::Vector3D(0.0, 1.0, 0.0),
+        Math::Vector3D(0.6, 1.8, 0.6)
+    });
+    this->_shapes.push_back(std::move(infiniteCone));
 
     auto torus = this->instantiateShape("plugins/libraytracer_shape_torus.so", ShapeParameters{
         Math::Point3D(0, 11.5, -22.5),
-        RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
+        RayTracer::Color(255, 0, 0, 255, Material(PLAIN)),
         Math::Vector3D(2.0, -6.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
         Math::Vector3D(5.0, 0.5, 5.0)
@@ -112,7 +144,7 @@ RayTracer::Engine::Engine()
 
     auto plane = this->instantiateShape("plugins/libraytracer_shape_plane.so", ShapeParameters{
         Math::Point3D(0.0, -1.0, 0.0),
-        RayTracer::Color(25, 219, 55, 255, RayTracer::PLAIN),
+        RayTracer::Color(25, 219, 55, 255, Material(PLAIN)),
         Math::Vector3D(1.0, 0.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0)
     });
@@ -120,7 +152,7 @@ RayTracer::Engine::Engine()
 
     this->_lights.push_back(std::make_unique<RayTracer::DirectLight>(
         1,
-        RayTracer::Color(255, 210, 170, 255, MaterialType::MIRROR),
+        RayTracer::Color(255, 210, 170, 255),
         Math::Point3D(5.0, 5.0, 2.0),
         1.1
     ));
@@ -129,6 +161,8 @@ RayTracer::Engine::Engine()
         0.22,
         RayTracer::Color(0, 0, 255, 255)
     ));
+
+    this->rebuildBVH();
 }
 
 void RayTracer::Engine::start()
@@ -150,6 +184,8 @@ void RayTracer::Engine::start()
     int workerCount = std::min(pool.size(), totalTiles);
 
     const auto renderTile = [this, width, height, invWidth, invHeight, tilesX, totalTiles, &colorsBuffer, &nextTile]() {
+        std::shared_lock<std::shared_mutex> lock(this->_sceneMutex);
+
         while (true) {
             int tileIndex = nextTile.fetch_add(1, std::memory_order_relaxed);
 
@@ -168,7 +204,7 @@ void RayTracer::Engine::start()
                     double u = x * invWidth;
                     RayTracer::Ray ray = this->_camera->ray(u, v);
 
-                    colorsBuffer[offset + x] = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
+                    colorsBuffer[offset + x] = ray.traceRay(this->_infiniteShapes, this->_bvh, this->_lights, RAYDEPTH);
                 }
             }
         }
@@ -188,18 +224,30 @@ void RayTracer::Engine::start()
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
         this->_graphic->savePPM("test");
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Left)
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Left) {
+        this->_cameraMoving = true;
         this->_camera->moveLeft();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Right)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Right) {
+        this->_cameraMoving = true;
         this->_camera->moveRight();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Z)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Z) {
+        this->_cameraMoving = true;
         this->_camera->moveForward();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S) {
+        this->_cameraMoving = true;
         this->_camera->moveBackward();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Up)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Up) {
+        this->_cameraMoving = true;
         this->_camera->moveUp();
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Down)
+    }
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Down) {
+        this->_cameraMoving = true;
         this->_camera->moveDown();
+    }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
         this->_camera->switchViewMode();
 }
@@ -219,8 +267,10 @@ void RayTracer::Engine::display()
             this->handleEvent(event);
         }
         if (clock.getElapsedTime().asSeconds() >= frameTime) {
+            RayTracer::setCameraMoving(this->_cameraMoving);
             this->start();
             this->_graphic->display();
+            this->_cameraMoving = false;
             clock.restart();
         }
     }

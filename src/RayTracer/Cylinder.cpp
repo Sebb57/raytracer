@@ -7,17 +7,26 @@
 #include "RayTracer/Cylinder.hpp"
 #include "RayTracer/ShapeParameters.hpp"
 #include "constants.hpp"
+#include <algorithm>
 #include <cmath>
 #include <optional>
 
-bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
+bool RayTracer::Cylinder::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
-    bool hit = false;
-    double closest = std::numeric_limits<double>::max();
+    const double radius = this->_scale.x;
+    const double height = this->_scale.y;
 
-    Math::Vector3D ca = _direction.normalize();
+    if (radius <= 0.0 || height <= 0.0)
+        return false;
+
+    bool hit = false;
+    double closest = tMax;
+
+    Math::Vector3D ca = this->_direction.normalize();
+    if (ca.length() < 1e-8)
+        ca = Math::Vector3D(0.0, 1.0, 0.0);
     Math::Vector3D d = ray.direction;
-    Math::Vector3D oc = ray.origin - _origin;
+    Math::Vector3D oc = ray.origin - this->_origin;
 
     HitRecord tempRec;
 
@@ -29,7 +38,7 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
     if (std::abs(a) > 1e-8)
     {
         double b = 2.0 * oc_perp.dot(d_perp);
-        double c = oc_perp.dot(oc_perp) - this->_scale.x * this->_scale.x;
+        double c = oc_perp.dot(oc_perp) - radius * radius;
         double discr = b * b - 4.0 * a * c;
 
         if (discr >= 0.0)
@@ -40,13 +49,13 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
 
             for (double t : {t0, t1})
             {
-                if (t <= 1e-6 || t >= closest)
+                if (t <= tMin || t >= closest)
                     continue;
 
                 Math::Point3D p = ray.origin + d * t;
 
-                double proj = (p - _origin).dot(ca);
-                if (proj < -this->_scale.y * 0.5 || proj > this->_scale.y * 0.5)
+                double proj = (p - this->_origin).dot(ca);
+                if (proj < -height * 0.5 || proj > height * 0.5)
                     continue;
 
                 closest = t;
@@ -54,11 +63,11 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
 
                 tempRec.t = t;
                 tempRec.point = p;
-                Math::Vector3D hitVec = p - _origin;
+                Math::Vector3D hitVec = p - this->_origin;
                 Math::Vector3D n = hitVec - ca * hitVec.dot(ca);
                 tempRec.normal = n.normalize();
 
-                tempRec.color = _color;
+                tempRec.color = this->_color;
             }
         }
     }
@@ -69,16 +78,16 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
     {
         for (int sign = -1; sign <= 1; sign += 2)
         {
-            Math::Point3D capCenter = _origin + ca * (sign * this->_scale.y * 0.5);
+            Math::Point3D capCenter = this->_origin + ca * (sign * height * 0.5);
             double t = (capCenter - ray.origin).dot(ca) / denom;
 
-            if (t <= 1e-6 || t >= closest)
+            if (t <= tMin || t >= closest)
                 continue;
 
             Math::Point3D p = ray.origin + d * t;
             Math::Vector3D v = p - capCenter;
 
-            if (v.dot(v) > this->_scale.x * this->_scale.x)
+            if (v.dot(v) > radius * radius)
                 continue;
 
             closest = t;
@@ -89,7 +98,7 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
 
             tempRec.normal = ca * sign;
 
-            tempRec.color = _color;
+            tempRec.color = this->_color;
         }
     }
 
@@ -97,6 +106,24 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
         rec = tempRec;
 
     return hit;
+}
+
+std::optional<RayTracer::AABB> RayTracer::Cylinder::boundingBox() const
+{
+    Math::Vector3D axis = this->_direction.normalize();
+    if (axis.length() < 1e-8)
+        axis = Math::Vector3D(0.0, 1.0, 0.0);
+
+    const double halfHeight = this->_scale.y / 2;
+    const double radius = this->_scale.x;
+    const double extentX = std::abs(axis.x) * halfHeight + radius * std::sqrt(std::max(0.0, 1.0 - axis.x * axis.x));
+    const double extentY = std::abs(axis.y) * halfHeight + radius * std::sqrt(std::max(0.0, 1.0 - axis.y * axis.y));
+    const double extentZ = std::abs(axis.z) * halfHeight + radius * std::sqrt(std::max(0.0, 1.0 - axis.z * axis.z));
+
+    return AABB(
+        Math::Point3D(this->_origin.x - extentX, this->_origin.y - extentY, this->_origin.z - extentZ),
+        Math::Point3D(this->_origin.x + extentX, this->_origin.y + extentY, this->_origin.z + extentZ)
+    );
 }
 
 extern "C" {

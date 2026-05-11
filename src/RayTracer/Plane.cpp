@@ -29,22 +29,27 @@ RayTracer::Plane::Plane(const Math::Point3D p, Math::Vector3D n, const Color& co
     : AShape(p, color, makeTangent(n.normalize(), direction), Math::Vector3D(1, 1, 1)), _normal(n.normalize())
 {}
 
-bool RayTracer::Plane::hits(const Ray& ray, HitRecord& rec) const
+bool RayTracer::Plane::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
-    double denom = _normal.dot(ray.direction);
+    double denom = this->_normal.dot(ray.direction);
 
     if (std::abs(denom) < 1e-6)
         return false;
-    Math::Vector3D p0l0 = _origin - ray.origin;
-    double t = p0l0.dot(_normal) / denom;
+    Math::Vector3D p0l0 = this->_origin - ray.origin;
+    double t = p0l0.dot(this->_normal) / denom;
 
-    if (t < 0)
+    if (t < tMin || t > tMax)
         return false;
     rec.t = t;
     rec.point = ray.at(t);
-    rec.normal = _normal;
-    rec.color = _color;
+    rec.normal = this->_normal;
+    rec.color = this->_color;
     return true;
+}
+
+std::optional<RayTracer::AABB> RayTracer::Plane::boundingBox() const
+{
+    return std::nullopt;
 }
 
 extern "C" {

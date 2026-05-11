@@ -34,7 +34,7 @@ double evaluateQuartic(double x, double b, double c, double d, double e)
     return ((((x + b) * x + c) * x + d) * x + e);
 }
 
-std::optional<double> solveQuartic(double b, double c, double d, double e)
+std::optional<double> solveQuartic(double b, double c, double d, double e, double tMin, double tMax)
 {
     using Complex = std::complex<double>;
 
@@ -77,7 +77,7 @@ std::optional<double> solveQuartic(double b, double c, double d, double e)
         const double candidate = root.real();
         const double residual = std::abs(evaluateQuartic(candidate, b, c, d, e));
 
-        if (!std::isfinite(candidate) || candidate <= HIT_EPSILON || residual > ROOT_RESIDUAL_EPSILON)
+        if (!std::isfinite(candidate) || candidate < tMin || candidate > tMax || residual > ROOT_RESIDUAL_EPSILON)
             continue;
         if (!bestRoot || candidate < *bestRoot)
             bestRoot = candidate;
@@ -86,7 +86,7 @@ std::optional<double> solveQuartic(double b, double c, double d, double e)
 }
 }
 
-bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
+bool RayTracer::Torus::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
     Math::Vector3D axis = this->_direction.normalize();
     if (axis.length() <= HIT_EPSILON)
@@ -102,20 +102,22 @@ bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
     const Math::Vector3D oc(ocWorld.dot(u), ocWorld.dot(axis), ocWorld.dot(v));
     const Math::Vector3D dir(dirWorld.dot(u), dirWorld.dot(axis), dirWorld.dot(v));
 
-    double R = _scale.x;
-    double r = _scale.y;
+    const double R = this->_scale.x;
+    const double r = this->_scale.y;
 
     double O  = oc.dot(oc);
     double D  = dir.dot(dir);
     double OD = oc.dot(dir);
 
     double a = D * D;
+    if (std::abs(a) < HIT_EPSILON)
+        return false;
     double b = 4.0 * D * OD;
     double c = 2.0 * D * (O - r*r + R*R) + 4.0 * OD * OD - 4.0 * R*R * (dir.x*dir.x + dir.z*dir.z);
     double d = 4.0 * OD * (O - r*r + R*R) - 8.0 * R*R * (oc.x*dir.x + oc.z*dir.z);
     double e = (O - r*r + R*R) * (O - r*r + R*R) - 4.0 * R*R * (oc.x*oc.x + oc.z*oc.z);
 
-    const std::optional<double> root = solveQuartic(b / a, c / a, d / a, e / a);
+    const std::optional<double> root = solveQuartic(b / a, c / a, d / a, e / a, std::max(tMin, HIT_EPSILON), tMax);
 
     if (!root.has_value())
         return false;
@@ -139,7 +141,27 @@ bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
     rec.point = ray.at(t);
     const Math::Vector3D normalWorld = (u * normal.x) + (axis * normal.y) + (v * normal.z);
     rec.normal = normalWorld.normalize();
+    if (rec.normal.dot(ray.direction) > 0.0)
+        rec.normal *= -1;
     return true;
+}
+
+std::optional<RayTracer::AABB> RayTracer::Torus::boundingBox() const
+{
+    Math::Vector3D axis = this->_direction.normalize();
+    if (axis.length() <= HIT_EPSILON)
+        axis = Math::Vector3D(0.0, 1.0, 0.0);
+
+    const double R = this->_scale.x;
+    const double r = this->_scale.y;
+    const double extentX = R * std::sqrt(std::max(0.0, 1.0 - axis.x * axis.x)) + r;
+    const double extentY = R * std::sqrt(std::max(0.0, 1.0 - axis.y * axis.y)) + r;
+    const double extentZ = R * std::sqrt(std::max(0.0, 1.0 - axis.z * axis.z)) + r;
+
+    return AABB(
+        Math::Point3D(this->_origin.x - extentX, this->_origin.y - extentY, this->_origin.z - extentZ),
+        Math::Point3D(this->_origin.x + extentX, this->_origin.y + extentY, this->_origin.z + extentZ)
+    );
 }
 
 extern "C" {
