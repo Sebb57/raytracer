@@ -18,8 +18,6 @@
 namespace RayTracer {
 
 class Sphere : public AShape {
-    Math::Vector3D _scale;
-
     public:
         Sphere() = default;
         Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius);

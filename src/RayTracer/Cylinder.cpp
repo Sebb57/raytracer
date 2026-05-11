@@ -10,9 +10,6 @@
 #include <cmath>
 #include <optional>
 
-RayTracer::Cylinder::Cylinder(Math::Point3D point, const RayTracer::Color& color, Math::Vector3D dir, double height, double radius) : AShape(point, color, dir.normalize()), _height(height), _radius(radius) 
-{
-}
 bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
 {
     bool hit = false;
@@ -32,7 +29,7 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
     if (std::abs(a) > 1e-8)
     {
         double b = 2.0 * oc_perp.dot(d_perp);
-        double c = oc_perp.dot(oc_perp) - _radius * _radius;
+        double c = oc_perp.dot(oc_perp) - this->_scale.x * this->_scale.x;
         double discr = b * b - 4.0 * a * c;
 
         if (discr >= 0.0)
@@ -49,7 +46,7 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
                 Math::Point3D p = ray.origin + d * t;
 
                 double proj = (p - _origin).dot(ca);
-                if (proj < -_height * 0.5 || proj > _height * 0.5)
+                if (proj < -this->_scale.y * 0.5 || proj > this->_scale.y * 0.5)
                     continue;
 
                 closest = t;
@@ -72,7 +69,7 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
     {
         for (int sign = -1; sign <= 1; sign += 2)
         {
-            Math::Point3D capCenter = _origin + ca * (sign * _height * 0.5);
+            Math::Point3D capCenter = _origin + ca * (sign * this->_scale.y * 0.5);
             double t = (capCenter - ray.origin).dot(ca) / denom;
 
             if (t <= 1e-6 || t >= closest)
@@ -81,7 +78,7 @@ bool RayTracer::Cylinder::hits(const Ray& ray, HitRecord& rec) const
             Math::Point3D p = ray.origin + d * t;
             Math::Vector3D v = p - capCenter;
 
-            if (v.dot(v) > _radius * _radius)
+            if (v.dot(v) > this->_scale.x * this->_scale.x)
                 continue;
 
             closest = t;
@@ -114,8 +111,7 @@ extern "C" {
             parameters.origin,
             parameters.color,
             parameters.direction,
-            parameters.height,
-            parameters.radius
+            parameters.scale
         );
     }
 }

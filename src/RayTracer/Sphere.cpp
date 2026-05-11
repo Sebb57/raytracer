@@ -30,11 +30,11 @@ static void makeBasisFromUp(
 }
 
 RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, double radius)
-    : AShape(origin, color, Math::Vector3D(1, 0, 0)), _scale(Math::Vector3D(radius, radius, radius))
+    : AShape(origin, color, Math::Vector3D(1, 0, 0), Math::Vector3D(radius, radius, radius))
 {}
 
 RayTracer::Sphere::Sphere(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D scale, Math::Vector3D direction)
-    : AShape(origin, color, direction.normalize()), _scale(scale)
+    : AShape(origin, color, direction.normalize(), scale)
 {}
 
 bool RayTracer::Sphere::hits(const Ray& ray, HitRecord& rec) const

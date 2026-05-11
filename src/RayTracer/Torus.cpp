@@ -86,10 +86,6 @@ std::optional<double> solveQuartic(double b, double c, double d, double e)
 }
 }
 
-RayTracer::Torus::Torus(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double width)
-    : AShape(origin, color, direction.length() < 1e-6 ? Math::Vector3D(0.0, 1.0, 0.0) : direction), _radius(radius), _width(width)
-{}
-
 bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
 {
     Math::Vector3D axis = this->_direction.normalize();
@@ -106,8 +102,8 @@ bool RayTracer::Torus::hits(const Ray& ray, HitRecord& rec) const
     const Math::Vector3D oc(ocWorld.dot(u), ocWorld.dot(axis), ocWorld.dot(v));
     const Math::Vector3D dir(dirWorld.dot(u), dirWorld.dot(axis), dirWorld.dot(v));
 
-    double R = _radius;
-    double r = _width;
+    double R = _scale.x;
+    double r = _scale.y;
 
     double O  = oc.dot(oc);
     double D  = dir.dot(dir);
@@ -158,8 +154,7 @@ extern "C" {
             parameters.origin,
             parameters.color,
             parameters.direction,
-            parameters.radius,
-            parameters.width
+            parameters.scale
         );
     }
 }

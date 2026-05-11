@@ -23,7 +23,7 @@ class Cone : public AShape {
 
     public:
         Cone() = default;
-        Cone(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double height);
+        Cone(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, Math::Vector3D scale) : AShape(origin, color, direction.length() < 1e-6 ? Math::Vector3D(0.0, -1.0, 0.0) : direction, scale) {};
         ~Cone() = default;
 
         bool hits(const Ray& ray, HitRecord& rec) const override;

@@ -11,15 +11,11 @@
 #include <cmath>
 #include <limits>
 
-RayTracer::Cone::Cone(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double height)
-    : AShape(origin, color, direction.length() < 1e-6 ? Math::Vector3D(0.0, -1.0, 0.0) : direction), _radius(radius), _height(height)
-{}
-
 bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
 {
     const double epsilon = 1e-6;
 
-    if (this->_height <= 0.0 || this->_radius <= 0.0)
+    if (this->_scale.y <= 0.0 || this->_scale.x <= 0.0)
         return false;
 
     Math::Vector3D axis = this->_direction.normalize();
@@ -36,7 +32,7 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
     const Math::Vector3D oc(ocWorld.dot(u), -ocWorld.dot(axis), ocWorld.dot(v));
     const Math::Vector3D dir(dirWorld.dot(u), -dirWorld.dot(axis), dirWorld.dot(v));
 
-    const double angleValue = std::pow(this->_radius / this->_height, 2);
+    const double angleValue = std::pow(this->_scale.x / this->_scale.y, 2);
     const double a = std::pow(dir.x, 2) + std::pow(dir.z, 2) - std::pow(dir.y, 2) * angleValue;
     const double b = 2 * (oc.x * dir.x + oc.z * dir.z - oc.y * dir.y * angleValue);
     const double c = std::pow(oc.x, 2) + std::pow(oc.z, 2) - std::pow(oc.y, 2) * angleValue;
@@ -59,7 +55,7 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
             const Math::Vector3D rel = point - this->_origin;
             const double localY = -rel.dot(axis);
 
-            if (localY > 0.0 || localY < -this->_height)
+            if (localY > 0.0 || localY < -this->_scale.y)
                 continue;
 
             const Math::Vector3D localPoint(rel.dot(u), localY, rel.dot(v));
@@ -78,7 +74,7 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
     }
 
     if (std::abs(dir.y) > epsilon) {
-        const double tCap = (-this->_height - oc.y) / dir.y;
+        const double tCap = (-this->_scale.y - oc.y) / dir.y;
 
         if (tCap > epsilon && tCap < closestT) {
             Math::Point3D point = ray.at(tCap);
@@ -86,7 +82,7 @@ bool RayTracer::Cone::hits(const Ray& ray, HitRecord& rec) const
             const double dx = rel.dot(u);
             const double dz = rel.dot(v);
 
-            if (std::pow(dx, 2) + std::pow(dz, 2) <= std::pow(this->_radius, 2)) {
+            if (std::pow(dx, 2) + std::pow(dz, 2) <= std::pow(this->_scale.x, 2)) {
                 closestT = tCap;
                 hit = true;
                 tempRec.t = tCap;
@@ -116,8 +112,7 @@ extern "C" {
             parameters.origin,
             parameters.color,
             parameters.direction,
-            parameters.radius,
-            parameters.height
+            parameters.scale
         );
     }
 }

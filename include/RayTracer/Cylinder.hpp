@@ -14,11 +14,9 @@
 
     namespace RayTracer {
         class Cylinder : public AShape {
-            double _height;
-            double _radius;
 
             public:
-                Cylinder(Math::Point3D point, const RayTracer::Color& color, Math::Vector3D dir, double height, double radius);
+                Cylinder(Math::Point3D point, const RayTracer::Color& color, Math::Vector3D dir,Math::Vector3D scale) : AShape(point, color, dir.normalize(), scale) {};
                 ~Cylinder(){};
                 bool hits(const Ray& ray, HitRecord& rec) const override;
         };

@@ -11,15 +11,12 @@
 #include <cmath>
 #include <limits>
 
-RayTracer::InfiniteCone::InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, double radius, double height)
-    : AShape(origin, color, direction.length() < 1e-6 ? Math::Vector3D(0.0, -1.0, 0.0) : direction), _radius(radius), _height(height)
-{}
 
 bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
 {
     const double epsilon = 1e-6;
 
-    if (this->_height <= 0.0 || this->_radius <= 0.0)
+    if (this->_scale.y <= 0.0 || this->_scale.x <= 0.0)
         return false;
 
     Math::Vector3D axis = this->_direction.normalize();
@@ -36,7 +33,7 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
     const Math::Vector3D oc(ocWorld.dot(u), -ocWorld.dot(axis), ocWorld.dot(v));
     const Math::Vector3D dir(dirWorld.dot(u), -dirWorld.dot(axis), dirWorld.dot(v));
 
-    const double angleValue = std::pow(this->_radius / this->_height, 2);
+    const double angleValue = std::pow(this->_scale.x / this->_scale.y, 2);
     const double a = std::pow(dir.x, 2) + std::pow(dir.z, 2) - std::pow(dir.y, 2) * angleValue;
     const double b = 2 * (oc.x * dir.x + oc.z * dir.z - oc.y * dir.y * angleValue);
     const double c = std::pow(oc.x, 2) + std::pow(oc.z, 2) - std::pow(oc.y, 2) * angleValue;
@@ -73,7 +70,7 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
         }
     }
 
-    // const double capY = _origin.y - this->_height;
+    // const double capY = _origin.y - this->this->_scale.y;
     // if (std::abs(ray.direction.y) > epsilon) {
     //     const double tCap = (capY - ray.origin.y) / ray.direction.y;
 
@@ -82,7 +79,7 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, HitRecord& rec) const
     //         const double dx = point.x - _origin.x;
     //         const double dz = point.z - _origin.z;
 
-    //         if (std::pow(dx, 2) + std::pow(dz, 2) <= std::pow(this->_radius, 2)) {
+    //         if (std::pow(dx, 2) + std::pow(dz, 2) <= std::pow(this->this->_scale.x, 2)) {
     //             closestT = tCap;
     //             hit = true;
     //             tempRec.t = tCap;
@@ -112,8 +109,7 @@ extern "C" {
             parameters.origin,
             parameters.color,
             parameters.direction,
-            parameters.radius,
-            parameters.height
+            parameters.scale
         );
     }
 }

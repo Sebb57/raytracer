@@ -26,7 +26,7 @@ Math::Vector3D RayTracer::Plane::makeTangent(const Math::Vector3D& normal, const
 }
 
 RayTracer::Plane::Plane(const Math::Point3D p, Math::Vector3D n, const Color& color, Math::Vector3D direction)
-    : AShape(p, color, makeTangent(n.normalize(), direction)), _normal(n.normalize())
+    : AShape(p, color, makeTangent(n.normalize(), direction), Math::Vector3D(1, 1, 1)), _normal(n.normalize())
 {}
 
 bool RayTracer::Plane::hits(const Ray& ray, HitRecord& rec) const

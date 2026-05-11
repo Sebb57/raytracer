@@ -106,10 +106,7 @@ RayTracer::Engine::Engine()
         RayTracer::Color(255, 0, 0, 255, RayTracer::PLAIN),
         Math::Vector3D(2.0, -6.0, 0.0),
         Math::Vector3D(0.0, 1.0, 0.0),
-        Math::Vector3D(1.0, 1.0, 1.0),
-        5,
-        1,
-        0.5
+        Math::Vector3D(5.0, 0.5, 5.0)
     });
     this->_shapes.push_back(std::move(torus));
 

@@ -20,10 +20,11 @@ class AShape : public IShape {
         Math::Point3D _origin;
         Color _color;
         Math::Vector3D _direction;
+        Math::Vector3D _scale;
 
     public:
         AShape() : _color(255, 255, 255, 255) {}
-        AShape(const Math::Point3D& origin, const Color& color, Math::Vector3D vec) : _origin(origin), _color(color), _direction(vec) {}
+        AShape(const Math::Point3D& origin, const Color& color, Math::Vector3D vec, Math::Vector3D scale) : _origin(origin), _color(color), _direction(vec), _scale(scale){}
         virtual ~AShape() = default;
         virtual void translate(const Math::Vector3D& vec) override;
         virtual void rotate(const Math::Vector3D& rotation) override;
