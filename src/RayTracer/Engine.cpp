@@ -159,8 +159,8 @@ RayTracer::Engine::Engine()
     });
     this->_shapes.push_back(std::move(plane));
 
-    this->_lights.push_back(std::make_unique<RayTracer::DirectLight>(
-        1,
+    this->_lights.push_back(std::make_unique<RayTracer::PointLight>(
+        75,
         RayTracer::Color(255, 210, 170, 255),
         Math::Point3D(5.0, 5.0, 2.0),
         1.1
