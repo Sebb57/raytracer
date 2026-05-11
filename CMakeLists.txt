@@ -25,6 +25,7 @@ set(RAYTRACER_COMMON_SOURCES
     src/RayTracer/Lights/direct.cpp
     src/RayTracer/Lights/ambiants.cpp
     src/RayTracer/Lights/point.cpp
+    src/RayTracer/Lights/fluctuating.cpp
     src/RayTracer/Lights/utils.cpp
     src/utils/Utils.cpp
 )

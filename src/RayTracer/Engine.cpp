@@ -159,11 +159,14 @@ RayTracer::Engine::Engine()
     });
     this->_shapes.push_back(std::move(plane));
 
-    this->_lights.push_back(std::make_unique<RayTracer::PointLight>(
-        75,
+    this->_lights.push_back(std::make_unique<RayTracer::DirectLight>(
+        1,
         RayTracer::Color(255, 210, 170, 255),
         Math::Point3D(5.0, 5.0, 2.0),
         1.1
+        // [](double t) {
+        //     return std::pow(std::abs(std::sin(2.0 * M_PI * 2.0 * t)), 3.0);
+        // }
     ));
 
     this->_lights.push_back(std::make_unique<RayTracer::AmbientLight>(

@@ -16,6 +16,7 @@
 #include <memory>
 #include <vector>
 #include <random>
+#include <functional>
 
 namespace RayTracer {
 
@@ -61,6 +62,18 @@ class PointLight : public ALight {
 
     public:
         PointLight(double intensity, const Color& color, Math::Point3D pos, double radius) : ALight(intensity, color), _pos(pos), _radius(radius) {}
+
+        Color compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const final;
+};
+
+class FluctuatingLight : public ALight {
+    Math::Point3D _pos;
+    double _radius;
+    std::function<double(int)> _func;
+
+    public:
+        FluctuatingLight(double intensity, const Color& color, Math::Point3D pos, double radius, std::function<double(int)> func) : ALight(intensity, color), _pos(pos), 
+                                                                                                                                    _radius(radius), _func(func) {}
 
         Color compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const final;
 };
