@@ -12,21 +12,34 @@
 #include <cmath>
 #include <limits>
 
-RayTracer::InfiniteCone::InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height) : AShape(origin, color, Math::Vector3D(1,0,0)), _radius(radius), _height(height)
-{}
 
 bool RayTracer::InfiniteCone::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
     const double epsilon = 1e-6;
+    const double radius = this->_scale.x;
+    const double height = this->_scale.y;
 
-    if (this->_height <= 0.0 || this->_radius <= 0.0)
+    if (height <= 0.0 || radius <= 0.0)
         return false;
 
-    Math::Vector3D oc = ray.origin - this->_origin;
-    double angleValue = this->_radius / this->_height;
+    Math::Vector3D axis = this->_direction.normalize();
+    if (axis.length() < epsilon)
+        axis = Math::Vector3D(0.0, -1.0, 0.0);
+
+    Math::Vector3D tmpUp = std::abs(axis.y) < 0.999 ? Math::Vector3D(0.0, 1.0, 0.0) : Math::Vector3D(1.0, 0.0, 0.0);
+    Math::Vector3D u = Math::Vector3D::cross(tmpUp, axis).normalize();
+    Math::Vector3D v = Math::Vector3D::cross(axis, u).normalize();
+
+    const Math::Vector3D ocWorld = ray.origin - this->_origin;
+    const Math::Vector3D dirWorld = ray.direction;
+
+    const Math::Vector3D oc(ocWorld.dot(u), -ocWorld.dot(axis), ocWorld.dot(v));
+    const Math::Vector3D dir(dirWorld.dot(u), -dirWorld.dot(axis), dirWorld.dot(v));
+
+    double angleValue = radius / height;
     angleValue *= angleValue;
-    const double a = ray.direction.x * ray.direction.x + ray.direction.z *ray.direction.z - ray.direction.y * ray.direction.y * angleValue;
-    const double b = 2 * (oc.x * ray.direction.x + oc.z * ray.direction.z - oc.y * ray.direction.y * angleValue);
+    const double a = dir.x * dir.x + dir.z * dir.z - dir.y * dir.y * angleValue;
+    const double b = 2 * (oc.x * dir.x + oc.z * dir.z - oc.y * dir.y * angleValue);
     const double c = oc.x * oc.x + oc.z * oc.z - oc.y * oc.y * angleValue;
     const double discriminant = b * b - 4 * a * c;
 
@@ -44,8 +57,11 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, double tMin, double tMax, Hit
                 continue;
 
             Math::Point3D point = ray.at(t);
-            Math::Vector3D localPoint = point - this->_origin;
-            Math::Vector3D normal(localPoint.x, -angleValue * localPoint.y, localPoint.z);
+            const Math::Vector3D rel = point - this->_origin;
+            const double localY = -rel.dot(axis);
+            const Math::Vector3D localPoint(rel.dot(u), localY, rel.dot(v));
+            const Math::Vector3D localNormal(localPoint.x, -angleValue * localPoint.y, localPoint.z);
+            Math::Vector3D normal = (u * localNormal.x) + (axis * (-localNormal.y)) + (v * localNormal.z);
 
             closestT = t;
             hit = true;
@@ -79,8 +95,8 @@ extern "C" {
         return new RayTracer::InfiniteCone(
             parameters.origin,
             parameters.color,
-            parameters.radius,
-            parameters.height
+            parameters.direction,
+            parameters.scale
         );
     }
 }
