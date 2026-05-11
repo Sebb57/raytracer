@@ -8,12 +8,14 @@
 #include "Graphics/SFML.hpp"
 #include "DynamicLibrary.hpp"
 #include "RayTracer/Engine.hpp"
+#include "Math.hpp"
 #include "RayTracer/Lights.hpp"
 #include "constants.hpp"
 #include "RayTracer/ThreadPool.hpp"
 #include "Parser.hpp"
 #include <algorithm>
 #include <atomic>
+#include <shared_mutex>
 #include <stdexcept>
 #include <vector>
 
@@ -39,6 +41,22 @@ std::unique_ptr<RayTracer::IShape> RayTracer::Engine::instantiateShape(const std
     ShapeFactory create = library.loadFunction<ShapeFactory>("create");
 
     return std::unique_ptr<IShape>(create(parameters));
+}
+
+void RayTracer::Engine::rebuildBVH()
+{
+    std::unique_lock<std::shared_mutex> lock(this->_sceneMutex);
+
+    this->_boundedShapes.clear();
+    this->_infiniteShapes.clear();
+
+    for (const auto& shape : this->_shapes) {
+        if (shape->boundingBox().has_value())
+            this->_boundedShapes.push_back(shape.get());
+        else
+            this->_infiniteShapes.push_back(shape.get());
+    }
+    this->_bvh.build(this->_boundedShapes);
 }
 
 RayTracer::Engine::Engine()
@@ -76,6 +94,8 @@ void RayTracer::Engine::start()
     int workerCount = std::min(pool.size(), totalTiles);
 
     const auto renderTile = [this, width, height, invWidth, invHeight, tilesX, totalTiles, &colorsBuffer, &nextTile]() {
+        std::shared_lock<std::shared_mutex> lock(this->_sceneMutex);
+
         while (true) {
             int tileIndex = nextTile.fetch_add(1, std::memory_order_relaxed);
 
@@ -94,7 +114,7 @@ void RayTracer::Engine::start()
                     double u = x * invWidth;
                     RayTracer::Ray ray = this->_camera->ray(u, v);
 
-                    colorsBuffer[offset + x] = ray.traceRay(this->_shapes, this->_lights, RAYDEPTH);
+                    colorsBuffer[offset + x] = ray.traceRay(this->_infiniteShapes, this->_bvh, this->_lights, RAYDEPTH);
                 }
             }
         }

@@ -10,7 +10,7 @@
 RayTracer::Color::Color(double r, double g, double b, double a) : r(r), g(g), b(b), a(a)
 {}
 
-RayTracer::Color::Color(double r, double g, double b, double a, MaterialType material) : r(r), g(g), b(b), a(a), material(material)
+RayTracer::Color::Color(double r, double g, double b, double a, Material material) : r(r), g(g), b(b), a(a), material(material)
 {}
 
 RayTracer::Color RayTracer::Color::mixColor(const Color& left, const Color& right)
