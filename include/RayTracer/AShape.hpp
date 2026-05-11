@@ -28,6 +28,7 @@ class AShape : public IShape {
         virtual ~AShape() = default;
         virtual void translate(const Math::Vector3D& vec) override;
         virtual void rotate(const Math::Vector3D& rotation) override;
+        virtual void scale(const Math::Vector3D& scaler) override;
 };
 
 }
