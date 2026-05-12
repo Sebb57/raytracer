@@ -16,12 +16,14 @@ namespace RayTracer {
 enum MaterialType {
     PLAIN = 1,
     MIRROR = 2,
-    GLASS = 3
+    GLASS = 3,
+    CUSTOM = 4
 };
 
 struct Material {
     MaterialType type = PLAIN;
     double ior = 1.0;
+    std::string asset;
 
     Material() = default;
     Material(MaterialType type) : type(type) {}
@@ -36,6 +38,12 @@ struct Material {
     static Material Mirror() {
         Material m;
         m.type = MIRROR;
+        return m;
+    }
+    static Material Custom(std::string& asset) {
+        Material m;
+        m.type = CUSTOM;
+        m.asset = asset;
         return m;
     }
 };

@@ -6,6 +6,7 @@
 */
 
 #include "Parser.hpp"
+#include "RayTracer/Color.hpp"
 #include <iostream>
 
 using namespace RayTracer;
@@ -180,6 +181,11 @@ Color Parser::setColor(const libconfig::Setting& settings)
                 break;
             case GLASS: {
                 material = Material::Glass(1.5);
+                break;
+            }
+            case CUSTOM: {
+                std::string asset = "./assets/world.png";
+                material = Material::Custom(asset);
                 break;
             }
             default:

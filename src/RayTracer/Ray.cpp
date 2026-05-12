@@ -138,6 +138,17 @@ RayTracer::Color RayTracer::Ray::computeGlass(const RayTracer::HitRecord& closes
     );
 }
 
+RayTracer::Color RayTracer::Ray::computeCustom(const RayTracer::HitRecord& closest, const std::vector<RayTracer::IShape*>& infiniteShapes,
+    const RayTracer::BVH& bvh, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
+{
+    (void) closest;
+    (void) bvh;
+    (void) infiniteShapes;
+    (void) lights;
+    (void) depth;
+    return Color(0,0,0,255);
+}
+
 RayTracer::Color RayTracer::Ray::traceRay(const std::vector<RayTracer::IShape*> &infiniteShapes, const RayTracer::BVH& bvh,
     const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
 {
@@ -153,5 +164,7 @@ RayTracer::Color RayTracer::Ray::traceRay(const std::vector<RayTracer::IShape*> 
         return this->computeMirror(closest, infiniteShapes, bvh, lights, depth);
     if (closest.color.material.type == RayTracer::GLASS)
         return this->computeGlass(closest, infiniteShapes, bvh, lights, depth);
+    if (closest.color.material.type == RayTracer::CUSTOM)
+        return this->computeCustom(closest, infiniteShapes, bvh, lights, depth);
     return this->computeLights(closest, infiniteShapes, bvh, lights);
 }
