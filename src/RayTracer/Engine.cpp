@@ -185,4 +185,4 @@ void RayTracer::Engine::display()
             clock.restart();
         }
     }
-} 
+}
