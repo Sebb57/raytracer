@@ -92,14 +92,9 @@ bool RayTracer::Sphere::hits(const Ray& ray, double tMin, double tMax, HitRecord
     rec.normal = toWorld(normal).normalize();
     rec.color = this->_color;
 
-Math::Vector3D uvNormal = rec.normal.normalize();
-
-rec.u = 0.5 + std::atan2(uvNormal.z, uvNormal.x)
-    / (2.0 * std::numbers::pi_v<double>);
-
-rec.v = 0.5 - std::asin(std::clamp(uvNormal.y, -1.0, 1.0))
-    / std::numbers::pi_v<double>;
-
+    Math::Vector3D uvNormal = rec.normal.normalize();
+    rec.u = 0.5 + std::atan2(uvNormal.z, uvNormal.x) / (2.0 * std::numbers::pi_v<double>);
+    rec.v = 0.5 - std::asin(std::clamp(uvNormal.y, -1.0, 1.0)) / std::numbers::pi_v<double>;
     return true;
 }
 
