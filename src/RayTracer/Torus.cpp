@@ -24,6 +24,37 @@ constexpr double ROOT_ITERATION_EPSILON = 1e-12;
 constexpr int MAX_ROOT_ITERATIONS = 128;
 constexpr double TAU = 6.28;
 
+bool hitsLocalBounds(const Math::Vector3D& origin, const Math::Vector3D& direction, double minorRadius, double majorRadius, double tMin, double tMax)
+{
+    double localMin = tMin;
+    double localMax = tMax;
+
+    const auto clipAxis = [&localMin, &localMax](double axisOrigin, double axisDirection, double minValue, double maxValue) {
+        if (std::abs(axisDirection) < HIT_EPSILON)
+            return axisOrigin >= minValue && axisOrigin <= maxValue;
+
+        const double invDirection = 1.0 / axisDirection;
+        double t0 = (minValue - axisOrigin) * invDirection;
+        double t1 = (maxValue - axisOrigin) * invDirection;
+
+        if (invDirection < 0.0)
+            std::swap(t0, t1);
+        localMin = std::max(localMin, t0);
+        localMax = std::min(localMax, t1);
+        return localMax > localMin;
+    };
+
+    const double radialExtent = majorRadius + minorRadius;
+
+    if (!clipAxis(origin.x, direction.x, -radialExtent, radialExtent))
+        return false;
+    if (!clipAxis(origin.y, direction.y, -minorRadius, minorRadius))
+        return false;
+    if (!clipAxis(origin.z, direction.z, -radialExtent, radialExtent))
+        return false;
+    return true;
+}
+
 std::complex<double> evaluateQuartic(const std::complex<double>& x, double b, double c, double d, double e)
 {
     return ((((x + b) * x + c) * x + d) * x + e);
@@ -104,6 +135,12 @@ bool RayTracer::Torus::hits(const Ray& ray, double tMin, double tMax, HitRecord&
 
     const double R = this->_scale.x;
     const double r = this->_scale.y;
+
+    if (R <= HIT_EPSILON || r <= HIT_EPSILON)
+        return false;
+
+    if (!hitsLocalBounds(oc, dir, r, R, std::max(tMin, HIT_EPSILON), tMax))
+        return false;
 
     double O  = oc.dot(oc);
     double D  = dir.dot(dir);
