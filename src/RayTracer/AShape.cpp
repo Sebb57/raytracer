@@ -22,3 +22,7 @@ void RayTracer::AShape::rotate(const Math::Vector3D& rotation) {
     this->_direction = rotated.normalize();
     this->_transformCount++;
 }
+
+void RayTracer::AShape::scale(const Math::Vector3D& scaler) {
+    this->_scale = this->_scale * scaler;
+}
