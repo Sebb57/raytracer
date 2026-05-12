@@ -10,6 +10,7 @@
     #define COLOR_HPP_
 
 #include "Math/Vector3D.hpp"
+#include <string>
 
 namespace RayTracer {
 
@@ -40,7 +41,7 @@ struct Material {
         m.type = MIRROR;
         return m;
     }
-    static Material Custom(std::string& asset) {
+    static Material Custom(const std::string& asset) {
         Material m;
         m.type = CUSTOM;
         m.asset = asset;

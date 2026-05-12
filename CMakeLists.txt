@@ -9,6 +9,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MAGICKXX REQUIRED IMPORTED_TARGET Magick++)
 
 set(RAYTRACER_COMMON_SOURCES
     src/Math/Vector3D.cpp
@@ -53,6 +55,10 @@ target_compile_options(raytracer_shape_common PRIVATE
     -Ofast
     -flto
     -march=native
+)
+
+target_link_libraries(raytracer_shape_common PUBLIC
+    PkgConfig::MAGICKXX
 )
 
 add_library(raytracer_shape_sphere SHARED

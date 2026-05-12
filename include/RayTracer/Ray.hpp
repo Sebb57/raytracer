@@ -25,7 +25,9 @@ struct HitRecord {
     Math::Point3D point;
     Math::Vector3D normal;
     Color color;
-    double t;
+    double t = 0.0;
+    double u = 0.0;
+    double v = 0.0;
 };
 
 class Ray {

@@ -9,12 +9,18 @@
 #include "RayTracer/Color.hpp"
 #include "RayTracer/IShape.hpp"
 #include "RayTracer/Lights.hpp"
-#include "Utils.hpp"
-#include <algorithm>
+#include "Textures.hpp"
 #include <cfloat>
 #include <cmath>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace {
+
+std::mutex textureCacheMutex;
+std::unordered_map<std::string, std::shared_ptr<TextureData>> textureCache;
+std::once_flag magickInitFlag;
 
 bool hitScene(const RayTracer::Ray& ray, const std::vector<RayTracer::IShape*>& infiniteShapes,
     const RayTracer::BVH& bvh, double tMin, double tMax,RayTracer::HitRecord& closestHit)
@@ -141,12 +147,22 @@ RayTracer::Color RayTracer::Ray::computeGlass(const RayTracer::HitRecord& closes
 RayTracer::Color RayTracer::Ray::computeCustom(const RayTracer::HitRecord& closest, const std::vector<RayTracer::IShape*>& infiniteShapes,
     const RayTracer::BVH& bvh, const std::vector<std::unique_ptr<RayTracer::ILight>> &lights, int depth)
 {
-    (void) closest;
-    (void) bvh;
-    (void) infiniteShapes;
-    (void) lights;
     (void) depth;
-    return Color(0,0,0,255);
+    static TextureData textureData;
+    const std::string& assetPath = closest.color.material.asset;
+
+    if (assetPath.empty())
+        return this->computeLights(closest, infiniteShapes, bvh, lights);
+
+    std::shared_ptr<TextureData> texture = textureData.getCachedTexture(assetPath);
+
+    if (!texture)
+        return this->computeLights(closest, infiniteShapes, bvh, lights);
+
+    HitRecord texturedHit = closest;
+    texturedHit.color = textureData.sampleTexture(*texture, closest.u, closest.v);
+    texturedHit.color.material = closest.color.material;
+    return this->computeLights(texturedHit, infiniteShapes, bvh, lights);
 }
 
 RayTracer::Color RayTracer::Ray::traceRay(const std::vector<RayTracer::IShape*> &infiniteShapes, const RayTracer::BVH& bvh,
