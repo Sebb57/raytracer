@@ -19,12 +19,10 @@
 namespace RayTracer {
 
 class InfiniteCone : public AShape {
-    double _radius = 0;
-    double _height = 0;
 
     public:
         InfiniteCone() = default;
-        InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, double radius, double height);
+        InfiniteCone(Math::Point3D origin, const RayTracer::Color& color, Math::Vector3D direction, Math::Vector3D scale): AShape(origin, color, direction.length() < 1e-6 ? Math::Vector3D(0.0, -1.0, 0.0) : direction, scale) {};
         ~InfiniteCone() = default;
 
         bool hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const override;

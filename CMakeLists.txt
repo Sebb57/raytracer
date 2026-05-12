@@ -104,6 +104,7 @@ add_executable(${PROJECT_NAME}
     src/RayTracer/Camera.cpp
     src/RayTracer/Engine.cpp
     src/RayTracer/Rectangle3D.cpp
+    src/utils/Parser.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
@@ -128,4 +129,5 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     sfml-graphics
     sfml-window
     sfml-system
+    config++
 )
