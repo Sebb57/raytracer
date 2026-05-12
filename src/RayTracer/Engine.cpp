@@ -48,14 +48,32 @@ void RayTracer::Engine::rebuildBVH()
 
     this->_boundedShapes.clear();
     this->_infiniteShapes.clear();
+    this->_shapeTransformCounts.clear();
+    this->_shapeTransformCounts.reserve(this->_shapes.size());
 
     for (const auto& shape : this->_shapes) {
+        this->_shapeTransformCounts.push_back(shape->transformCount());
         if (shape->boundingBox().has_value())
             this->_boundedShapes.push_back(shape.get());
         else
             this->_infiniteShapes.push_back(shape.get());
     }
     this->_bvh.build(this->_boundedShapes);
+}
+
+void RayTracer::Engine::syncBVHTransforms()
+{
+    if (this->_shapeTransformCounts.size() != this->_shapes.size()) {
+        this->rebuildBVH();
+        return;
+    }
+
+    for (std::size_t i = 0; i < this->_shapes.size(); i++) {
+        if (this->_shapeTransformCounts[i] != this->_shapes[i]->transformCount()) {
+            this->rebuildBVH();
+            return;
+        }
+    }
 }
 
 RayTracer::Engine::Engine()
@@ -167,6 +185,8 @@ RayTracer::Engine::Engine()
 
 void RayTracer::Engine::start()
 {
+    this->syncBVHTransforms();
+
     int width = this->_graphic->getWidth();
     int height = this->_graphic->getHeight();
 
