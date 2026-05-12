@@ -33,12 +33,14 @@ class Engine {
     std::vector<IShape*> _boundedShapes;
     std::vector<std::unique_ptr<ILight>> _lights;
     BVH _bvh;
+    std::vector<std::size_t> _shapeTransformCounts;
     mutable std::shared_mutex _sceneMutex;
     bool _cameraMoving = false;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
     void rebuildBVH();
+    void syncBVHTransforms();
 
     public:
         Engine();
