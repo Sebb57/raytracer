@@ -62,7 +62,7 @@ struct TextureData {
         try {
             Magick::Image image(assetPath);
 
-            image.alpha(true);
+            image.alphaChannel(Magick::ActivateAlphaChannel);
             texture->width = image.columns();
             texture->height = image.rows();
             texture->pixels.resize(texture->width * texture->height * 4);
