@@ -86,10 +86,9 @@ RayTracer::Engine::Engine()
 
     this->_camera = std::move(scene.camera);
 
-    for (const auto& shapeDef : scene.shapeDefs) {
+    for (const auto& shapeDef : scene.shapeDefs)
         this->_shapes.push_back(this->instantiateShape(shapeDef.path, shapeDef.params));
-    }
-    
+
     this->_lights = std::move(scene.lights);
     this->rebuildBVH();
 }
@@ -202,6 +201,8 @@ void RayTracer::Engine::display()
             this->start();
             this->_graphic->clear();
             this->_graphic->drawRectangle({0, 0, static_cast<double>(this->_graphic->getWidth()), 100}, {200, 200, 200, 255});
+            this->_graphic->drawRectangle({5, 5, 90, 90}, {255, 255, 255, 255});
+            this->_graphic->drawSprite("assets/sphere.png", {10, 10, 80, 80});
             this->_graphic->display();
             this->_cameraMoving = false;
             clock.restart();

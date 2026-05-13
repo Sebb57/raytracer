@@ -80,6 +80,24 @@ void RayTracer::SFML::drawRectangle(Rect rect, Color color)
     this->_window->draw(rectangle);
 }
 
+void RayTracer::SFML::drawSprite(std::string spritePath, Rect rect)
+{
+    sf::Texture texture;
+
+    if (this->_loadedTextures.count(spritePath))
+        texture = *this->_loadedTextures[spritePath];
+    else {
+        texture.loadFromFile(spritePath);
+        this->_loadedTextures[spritePath] = std::make_unique<sf::Texture>(texture);
+    }
+
+    sf::Sprite sprite(texture);
+    sprite.setPosition(sf::Vector2f(rect.x, rect.y));
+    sf::Vector2u textureSize = texture.getSize();
+    sprite.setScale(sf::Vector2f(rect.w / textureSize.x, rect.h / textureSize.y));
+    this->_window->draw(sprite);
+}
+
 void RayTracer::SFML::display()
 {
     sf::Texture texture;

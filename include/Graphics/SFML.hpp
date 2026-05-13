@@ -11,6 +11,7 @@
 
 #include "Graphics/AGraphic.hpp"
 #include "RayTracer/Color.hpp"
+#include <unordered_map>
 #include <memory>
 #include <string>
 #include <SFML/Graphics.hpp>
@@ -26,6 +27,7 @@ class SFML : public AGraphic {
     std::unique_ptr<sf::Font> _font;
     std::unique_ptr<sf::Text> _text;
     std::unique_ptr<sf::Image> _renderImage;
+    std::unordered_map<std::string, std::unique_ptr<sf::Texture>> _loadedTextures;
 
     public:
         SFML(std::string title);
@@ -33,6 +35,7 @@ class SFML : public AGraphic {
 
         virtual void drawPixel(double x, double y, Color color) final;
         virtual void drawRectangle(Rect rect, Color color) final;
+        virtual void drawSprite(std::string spritePath, Rect rect) final;
         virtual void clear() final;
         virtual void display() final;
         virtual bool isOpen() const final;
