@@ -76,6 +76,8 @@ bool RayTracer::InfiniteCone::hits(const Ray& ray, double tMin, double tMax, Hit
 
     if (hit)
         rec = tempRec;
+    rec.u = atan2(rec.point.z, rec.point.x) / (2 * M_PI) + 0.5;
+    rec.v = this->_scale.y * 0.04;
     return hit;
 }
 

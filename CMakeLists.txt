@@ -9,6 +9,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MAGICKXX REQUIRED IMPORTED_TARGET Magick++)
 
 set(RAYTRACER_COMMON_SOURCES
     src/Math/Vector3D.cpp
@@ -22,7 +24,10 @@ set(RAYTRACER_COMMON_SOURCES
     src/RayTracer/Sphere.cpp
     src/RayTracer/Cylinder.cpp
     src/RayTracer/Torus.cpp
-    src/RayTracer/Lights.cpp
+    src/RayTracer/Lights/direct.cpp
+    src/RayTracer/Lights/ambiants.cpp
+    src/RayTracer/Lights/point.cpp
+    src/RayTracer/Lights/utils.cpp
     src/utils/Utils.cpp
 )
 
@@ -49,7 +54,10 @@ target_compile_options(raytracer_shape_common PRIVATE
     -Ofast
     -flto
     -march=native
-    -ffast-math
+)
+
+target_link_libraries(raytracer_shape_common PUBLIC
+    PkgConfig::MAGICKXX
 )
 
 add_library(raytracer_shape_sphere SHARED
@@ -86,7 +94,6 @@ foreach(shape_target IN LISTS RAYTRACER_SHAPE_TARGETS)
         -Ofast
         -flto
         -march=native
-        -ffast-math #opti mais à retirer si resultat pas précis
     )
     target_link_libraries(${shape_target} PRIVATE raytracer_shape_common)
     set_target_properties(${shape_target} PROPERTIES
@@ -115,7 +122,6 @@ target_compile_options(${PROJECT_NAME} PRIVATE
     -Ofast
     -flto
     -march=native
-    -ffast-math #opti mais à retirer si resultat pas précis
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
