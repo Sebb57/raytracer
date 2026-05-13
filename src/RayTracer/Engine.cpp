@@ -200,6 +200,8 @@ void RayTracer::Engine::display()
         if (clock.getElapsedTime().asSeconds() >= frameTime) {
             RayTracer::setCameraMoving(this->_cameraMoving);
             this->start();
+            this->_graphic->clear();
+            this->_graphic->drawRectangle({0, 0, static_cast<double>(this->_graphic->getWidth()), 100}, {200, 200, 200, 255});
             this->_graphic->display();
             this->_cameraMoving = false;
             clock.restart();

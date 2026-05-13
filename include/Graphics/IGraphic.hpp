@@ -56,6 +56,7 @@ class IGraphic {
         virtual ~IGraphic() = default;
         virtual void drawPixel(double x, double y, Color color) = 0;
         virtual void drawRectangle(Rect rect, Color color) = 0;
+        virtual void clear() = 0;
         virtual void display() = 0;
         virtual bool isOpen() const = 0;
         virtual void close() = 0;

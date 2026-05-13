@@ -82,13 +82,17 @@ void RayTracer::SFML::drawRectangle(Rect rect, Color color)
 
 void RayTracer::SFML::display()
 {
-    this->_window->clear();
     sf::Texture texture;
     texture.loadFromImage(*this->_renderImage);
     sf::Sprite sprite(texture);
     sprite.setPosition(sf::Vector2f(0, this->_shapeBarSize));
     this->_window->draw(sprite);
     this->_window->display();
+}
+
+void RayTracer::SFML::clear()
+{
+    this->_window->clear();
 }
 
 bool RayTracer::SFML::isOpen() const

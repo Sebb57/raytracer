@@ -33,6 +33,7 @@ class SFML : public AGraphic {
 
         virtual void drawPixel(double x, double y, Color color) final;
         virtual void drawRectangle(Rect rect, Color color) final;
+        virtual void clear() final;
         virtual void display() final;
         virtual bool isOpen() const final;
         virtual void close() final;
