@@ -127,27 +127,20 @@ void RayTracer::Camera::move()
 {
     Math::Vector3D movement(0.0, 0.0, 0.0);
 
-    // AVANT / ARRIÈRE (Z / S)
     movement += this->_forward * (this->Z - this->S);
 
-    // DROITE / GAUCHE (D / Q)
     movement += this->_horizontal * (this->D - this->Q);
 
-    // HAUT / BAS (Space / Shift)
     movement += this->_vertical * (this->Space - this->Shift);
 
-    // Normalisation (optionnel mais recommandé)
     if (movement.length() > 0.0)
         movement = movement.normalize();
 
-    // Application du déplacement
     this->_origin += movement * MOVE_STEP;
 
-    // ROTATIONS (inchangées)
     this->_rotation.y += ROT_STEP * (this->Left - this->Right);
     this->_rotation.x += ROT_STEP * (this->Up - this->Down);
     this->_rotation.z += ROT_STEP * (this->A - this->E);
 
-    // Mise à jour des vecteurs
     this->updateOrientationVectors();
 }
