@@ -43,16 +43,10 @@ bool RayTracer::Plane::hits(const Ray& ray, double tMin, double tMax, HitRecord&
         return false;
     rec.t = t;
     rec.point = ray.at(t);
-    Math::Vector3D e1;
-    if (std::abs(this->_normal.x) > 0.9)
-        e1 = Math::Vector3D::cross(this->_normal, Math::Vector3D(0,1,0));
-    else
-        e1 = Math::Vector3D::cross(this->_normal, Math::Vector3D(1,0,0));
-    e1 = e1.normalize();
-    Math::Vector3D e2 = Math::Vector3D::cross(this->_normal, e1).normalize();
-    Math::Vector3D local = rec.point - this->_origin;
-    rec.u = local.dot(e1);
-    rec.v = local.dot(e2);
+    rec.u = rec.point.x * 0.04;
+    rec.v = rec.point.z * 0.04;
+    rec.u = rec.u - floor(rec.u);
+    rec.v = rec.v - floor(rec.v);
     rec.normal = this->_normal;
     rec.color = this->_color;
     return true;
