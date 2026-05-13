@@ -180,7 +180,7 @@ Color Parser::setColor(const libconfig::Setting& settings)
                 material = Material::Mirror();
                 break;
             case GLASS: {
-                material = Material::Glass(1.5);
+                material = Material::Glass();
                 break;
             }
             case CUSTOM: {
