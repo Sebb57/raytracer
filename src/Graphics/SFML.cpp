@@ -30,8 +30,18 @@ RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
             return RayTracer::Event::Key::Z;
         case sf::Keyboard::P:
             return RayTracer::Event::Key::P;
-        case sf::Keyboard::V:
-            return RayTracer::Event::Key::V;
+        case sf::Keyboard::Q:
+            return RayTracer::Event::Key::Q;
+        case sf::Keyboard::D:
+            return RayTracer::Event::Key::D;
+        case sf::Keyboard::A:
+            return RayTracer::Event::Key::A;
+        case sf::Keyboard::E:
+            return RayTracer::Event::Key::E;
+        case sf::Keyboard::Space:
+            return RayTracer::Event::Key::Space;
+        case sf::Keyboard::LShift:
+            return RayTracer::Event::Key::Shift;
         default:
             return RayTracer::Event::Key::Unknown;
     }

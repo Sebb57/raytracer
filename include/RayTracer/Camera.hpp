@@ -13,6 +13,7 @@
 #include "Math/Vector3D.hpp"
 #include "RayTracer/Rectangle3D.hpp"
 #include "RayTracer/Ray.hpp"
+#include "Graphics/IGraphic.hpp"
 
 namespace RayTracer {
 
@@ -28,6 +29,22 @@ class Camera {
     bool viewMode;
     static constexpr double MOVE_STEP = 0.1;
     static constexpr double ROT_STEP = 2.0;
+    
+    bool A = false;
+    bool E = false;
+
+    bool Z = false;
+    bool D = false;
+    bool Q = false;
+    bool S = false;
+
+    bool Left = false;
+    bool Right = false;
+    bool Up = false;
+    bool Down = false;
+
+    bool Space = false;
+    bool Shift = false;
 
     void updateOrientationVectors();
 
@@ -36,14 +53,12 @@ class Camera {
         Camera(Math::Point3D origin, Math::Vector3D rotation, double fov, double aspectRatio);
 
         Ray ray(double u, double v) const;
-        void switchViewMode() { this->viewMode = !this->viewMode; };
-        void moveLeft();
-        void moveRight();
-        void moveForward();
-        void moveBackward();
-        void moveUp();
-        void moveDown();
-
+        void inputpressed(Event::Key key);
+        void inputreleased(Event::Key key);
+        bool iskeypressed() const {
+            return A || E || Z || D || Q || S || Left || Right || Up || Down || Space || Shift;
+        };
+        void move();
 };
 
 }
