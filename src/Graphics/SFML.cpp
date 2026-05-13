@@ -37,6 +37,11 @@ RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
     }
 }
 
+sf::Color convertColor(RayTracer::Color color)
+{
+    return sf::Color(std::clamp(color.r, 0., 255.), std::clamp(color.g, 0., 255.), std::clamp(color.b, 0., 255.), color.a);
+}
+
 }
 
 RayTracer::SFML::SFML(std::string title)
@@ -48,7 +53,7 @@ RayTracer::SFML::SFML(std::string title)
 
     sf::Vector2u windowSize = this->_window->getSize();
     this->_renderImage = std::make_unique<sf::Image>();
-    this->_renderImage->create(windowSize.x, windowSize.y, sf::Color::Black);
+    this->_renderImage->create(windowSize.x, windowSize.y - this->_shapeBarSize, sf::Color::Black);
 
     if (!this->_font->loadFromFile(FONT_PATH))
         throw FontLoadFailed();
@@ -63,7 +68,16 @@ void RayTracer::SFML::drawPixel(double x, double y, Color color)
 
     if (x < 0 || y < 0 || x >= (int)size.x || y >= (int)size.y)
         return;
-    this->_renderImage->setPixel(x, y, sf::Color(std::clamp(color.r, 0., 255.), std::clamp(color.g, 0., 255.), std::clamp(color.b, 0., 255.), color.a));
+    this->_renderImage->setPixel(x, y, convertColor(color));
+}
+
+void RayTracer::SFML::drawRectangle(Rect rect, Color color)
+{
+    sf::RectangleShape rectangle(sf::Vector2f(rect.w, rect.h));
+
+    rectangle.setPosition(sf::Vector2f(rect.x, rect.y));
+    rectangle.setFillColor(convertColor(color));
+    this->_window->draw(rectangle);
 }
 
 void RayTracer::SFML::display()
@@ -72,6 +86,7 @@ void RayTracer::SFML::display()
     sf::Texture texture;
     texture.loadFromImage(*this->_renderImage);
     sf::Sprite sprite(texture);
+    sprite.setPosition(sf::Vector2f(0, this->_shapeBarSize));
     this->_window->draw(sprite);
     this->_window->display();
 }

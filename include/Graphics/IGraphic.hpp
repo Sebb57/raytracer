@@ -44,10 +44,18 @@ struct Event {
     Key key = Key::Unknown;
 };
 
+struct Rect {
+    double x;
+    double y;
+    double w;
+    double h;
+};
+
 class IGraphic {
     public:
         virtual ~IGraphic() = default;
         virtual void drawPixel(double x, double y, Color color) = 0;
+        virtual void drawRectangle(Rect rect, Color color) = 0;
         virtual void display() = 0;
         virtual bool isOpen() const = 0;
         virtual void close() = 0;
