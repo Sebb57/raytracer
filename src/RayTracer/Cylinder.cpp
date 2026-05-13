@@ -105,7 +105,7 @@ bool RayTracer::Cylinder::hits(const Ray& ray, double tMin, double tMax, HitReco
     if (hit)
         rec = tempRec;
 
-    rec.u = atan2(rec.point.z, rec.point.x) / 2 * M_PI + 0.5;
+    rec.u = atan2(rec.point.z, rec.point.x) / (2 * M_PI) + 0.5;
     rec.v = rec.point.y / this->_scale.y;
 
     return hit;
