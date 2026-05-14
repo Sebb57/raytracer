@@ -6,6 +6,7 @@
 */
 
 #include "Graphics/ShapePreview.hpp"
+#include <algorithm>
 #include <cctype>
 
 namespace {
@@ -28,8 +29,14 @@ std::string RayTracer::ShapePreview::buildLabel(const std::string& shapeName)
         return shapeName;
 
     std::string label = shapeName;
+    bool capitalizeNext = true;
 
-    label[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(label[0])));
+    std::replace(label.begin(), label.end(), '_', ' ');
+    for (char& character : label) {
+        if (capitalizeNext && character != ' ')
+            character = static_cast<char>(std::toupper(static_cast<unsigned char>(character)));
+        capitalizeNext = (character == ' ');
+    }
     return label;
 }
 

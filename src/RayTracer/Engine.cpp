@@ -15,9 +15,27 @@
 #include "Parser.hpp"
 #include <algorithm>
 #include <atomic>
+#include <filesystem>
 #include <shared_mutex>
 #include <stdexcept>
+#include <string_view>
 #include <vector>
+
+namespace {
+
+constexpr std::string_view PLUGIN_SHAPE_PREFIX = "libraytracer_shape_";
+const std::filesystem::path PLUGINS_DIR = "plugins";
+
+std::string shapeNameFromPluginPath(const std::filesystem::path& pluginPath)
+{
+    std::string pluginName = pluginPath.stem().string();
+
+    if (pluginName.starts_with(PLUGIN_SHAPE_PREFIX))
+        return pluginName.substr(PLUGIN_SHAPE_PREFIX.size());
+    return pluginName;
+}
+
+}
 
 DynamicLibrary& RayTracer::Engine::loadShapeLibrary(const std::string& path)
 {
@@ -77,10 +95,35 @@ void RayTracer::Engine::syncBVHTransforms()
     }
 }
 
+void RayTracer::Engine::loadShapePreviews()
+{
+    std::vector<std::filesystem::path> pluginPaths;
+
+    this->_shapePreviews.clear();
+    if (!std::filesystem::exists(PLUGINS_DIR))
+        return;
+    for (const auto& entry : std::filesystem::directory_iterator(PLUGINS_DIR)) {
+        if (!entry.is_regular_file() || entry.path().extension() != ".so")
+            continue;
+        pluginPaths.push_back(entry.path());
+    }
+    std::sort(pluginPaths.begin(), pluginPaths.end());
+    for (const auto& pluginPath : pluginPaths) {
+        try {
+            DynamicLibrary library(pluginPath.string());
+
+            if (library.type && library.type() == TYPE_SHAPE)
+                this->_shapePreviews.emplace_back(shapeNameFromPluginPath(pluginPath));
+        } catch (const DynamicLibrary::DynamicLibraryException&) {
+            continue;
+        }
+    }
+}
+
 RayTracer::Engine::Engine()
 {
     this->_graphic = std::make_unique<SFML>("Raytracer");
-    this->_shapePreviews.emplace_back("sphere");
+    this->loadShapePreviews();
 
     Parser parser;
     Scene scene = parser.parseFile("config.config");

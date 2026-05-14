@@ -43,6 +43,7 @@ class Engine {
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
     void rebuildBVH();
     void syncBVHTransforms();
+    void loadShapePreviews();
     void drawShapeBar();
 
     public:
