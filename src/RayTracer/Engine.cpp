@@ -214,6 +214,12 @@ void RayTracer::Engine::scrollShapeBar(double delta)
     this->_shapeBarScrollOffset = std::clamp(this->_shapeBarScrollOffset, 0.0, maxOffset);
 }
 
+bool RayTracer::Engine::isMouseOverShapePreview(Rect rect) const
+{
+    return this->_mouseX >= rect.x && this->_mouseX <= rect.x + rect.w
+        && this->_mouseY >= rect.y && this->_mouseY <= rect.y + rect.h;
+}
+
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
         this->_graphic->savePPM("test");
@@ -243,6 +249,10 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
         this->_camera->switchViewMode();
+    if (event.type == RayTracer::Event::Type::MouseMoved) {
+        this->_mouseX = event.mouseX;
+        this->_mouseY = event.mouseY;
+    }
     if (event.type == RayTracer::Event::Type::MouseWheelScrolled && event.mouseY >= 0 && event.mouseY < SHAPE_BAR_HEIGHT)
         this->scrollShapeBar(event.wheelDelta);
 }
@@ -262,14 +272,14 @@ void RayTracer::Engine::drawShapeBar()
 
         if (rect.x < 0.0 || rect.x + rect.w > screenWidth)
             continue;
-        this->_shapePreviews[i].draw(*this->_graphic, rect);
+        this->_shapePreviews[i].draw(*this->_graphic, rect, this->isMouseOverShapePreview(rect));
     }
 }
 
 void RayTracer::Engine::display()
 {
     sf::Clock clock;
-    const float frameTime = 1.0f / 60.0f;
+    const float frameTime = 1. / 60.;
     while (this->_graphic->isOpen()) {
         RayTracer::Event event;
 

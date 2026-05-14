@@ -25,7 +25,8 @@ struct Event {
         Closed,
         KeyPressed,
         KeyReleased,
-        MouseWheelScrolled
+        MouseWheelScrolled,
+        MouseMoved
     };
 
     enum class Key {

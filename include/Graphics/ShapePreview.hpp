@@ -26,7 +26,7 @@ class ShapePreview {
         explicit ShapePreview(const std::string& shapeName);
         ~ShapePreview() = default;
 
-        void draw(IGraphic& graphic, Rect rect) const;
+        void draw(IGraphic& graphic, Rect rect, bool hovered) const;
 };
 
 }

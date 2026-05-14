@@ -39,6 +39,8 @@ class Engine {
     mutable std::shared_mutex _sceneMutex;
     bool _cameraMoving = false;
     double _shapeBarScrollOffset = 0;
+    int _mouseX = 0;
+    int _mouseY = 0;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
@@ -46,6 +48,7 @@ class Engine {
     void syncBVHTransforms();
     void loadShapePreviews();
     void scrollShapeBar(double delta);
+    bool isMouseOverShapePreview(Rect rect) const;
     void drawShapeBar();
 
     public:

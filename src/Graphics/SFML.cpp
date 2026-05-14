@@ -192,6 +192,11 @@ bool RayTracer::SFML::pollEvent(Event& event)
             event.mouseX = sfEvent.mouseWheelScroll.x;
             event.mouseY = sfEvent.mouseWheelScroll.y;
             break;
+        case sf::Event::MouseMoved:
+            event.type = Event::Type::MouseMoved;
+            event.mouseX = sfEvent.mouseMove.x;
+            event.mouseY = sfEvent.mouseMove.y;
+            break;
         default:
             break;
     }
