@@ -98,6 +98,18 @@ void RayTracer::SFML::drawSprite(std::string spritePath, Rect rect)
     this->_window->draw(sprite);
 }
 
+void RayTracer::SFML::drawText(std::string textString, double x, double y, unsigned int characterSize, Color color)
+{
+    sf::Text text;
+
+    text.setFont(*this->_font);
+    text.setFillColor(convertColor(color));
+    text.setString(textString);
+    text.setCharacterSize(characterSize);
+    text.setPosition(sf::Vector2f(x, y));
+    this->_window->draw(text);
+}
+
 void RayTracer::SFML::display()
 {
     sf::Texture texture;
