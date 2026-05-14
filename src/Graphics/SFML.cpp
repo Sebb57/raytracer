@@ -186,6 +186,12 @@ bool RayTracer::SFML::pollEvent(Event& event)
             event.type = Event::Type::KeyReleased;
             event.key = convertKey(sfEvent.key.code);
             break;
+        case sf::Event::MouseWheelScrolled:
+            event.type = Event::Type::MouseWheelScrolled;
+            event.wheelDelta = sfEvent.mouseWheelScroll.delta;
+            event.mouseX = sfEvent.mouseWheelScroll.x;
+            event.mouseY = sfEvent.mouseWheelScroll.y;
+            break;
         default:
             break;
     }

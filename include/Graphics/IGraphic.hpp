@@ -24,7 +24,8 @@ struct Event {
         None,
         Closed,
         KeyPressed,
-        KeyReleased
+        KeyReleased,
+        MouseWheelScrolled
     };
 
     enum class Key {
@@ -42,6 +43,9 @@ struct Event {
 
     Type type = Type::None;
     Key key = Key::Unknown;
+    double wheelDelta = 0.0;
+    int mouseX = 0;
+    int mouseY = 0;
 };
 
 struct Rect {

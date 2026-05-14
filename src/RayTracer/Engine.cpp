@@ -25,6 +25,10 @@ namespace {
 
 constexpr std::string_view PLUGIN_SHAPE_PREFIX = "libraytracer_shape_";
 const std::filesystem::path PLUGINS_DIR = "plugins";
+constexpr double SHAPE_BAR_HEIGHT = 100.0;
+constexpr double SHAPE_BAR_OUTER_PADDING = 5.0;
+constexpr double SHAPE_PREVIEW_SIZE = 90.0;
+constexpr double SHAPE_BAR_SCROLL_STEP = 30.0;
 
 std::string shapeNameFromPluginPath(const std::filesystem::path& pluginPath)
 {
@@ -35,6 +39,13 @@ std::string shapeNameFromPluginPath(const std::filesystem::path& pluginPath)
     return pluginName;
 }
 
+}
+
+double shapeBarContentWidth(std::size_t shapeCount)
+{
+    if (shapeCount == 0)
+        return 0;
+    return SHAPE_BAR_OUTER_PADDING + (shapeCount * SHAPE_PREVIEW_SIZE) + ((shapeCount - 1) * SHAPE_BAR_OUTER_PADDING) + SHAPE_BAR_OUTER_PADDING;
 }
 
 DynamicLibrary& RayTracer::Engine::loadShapeLibrary(const std::string& path)
@@ -195,6 +206,14 @@ void RayTracer::Engine::start()
     }
 }
 
+void RayTracer::Engine::scrollShapeBar(double delta)
+{
+    const double maxOffset = std::max(0.0, shapeBarContentWidth(this->_shapePreviews.size()) - this->_graphic->getWidth());
+
+    this->_shapeBarScrollOffset -= delta * SHAPE_BAR_SCROLL_STEP;
+    this->_shapeBarScrollOffset = std::clamp(this->_shapeBarScrollOffset, 0.0, maxOffset);
+}
+
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
         this->_graphic->savePPM("test");
@@ -224,24 +243,26 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
         this->_camera->switchViewMode();
+    if (event.type == RayTracer::Event::Type::MouseWheelScrolled && event.mouseY >= 0 && event.mouseY < SHAPE_BAR_HEIGHT)
+        this->scrollShapeBar(event.wheelDelta);
 }
 
 void RayTracer::Engine::drawShapeBar()
 {
-    constexpr double shapeBarHeight = 100.0;
-    constexpr double outerPadding = 5.0;
-    constexpr double cardSize = 90.0;
+    const double screenWidth = static_cast<double>(this->_graphic->getWidth());
 
-    this->_graphic->drawRectangle({0, 0, static_cast<double>(this->_graphic->getWidth()), shapeBarHeight}, {200, 200, 200, 255});
+    this->_graphic->drawRectangle({0, 0, screenWidth, SHAPE_BAR_HEIGHT}, {200, 200, 200, 255});
     for (std::size_t i = 0; i < this->_shapePreviews.size(); i++) {
-        const Rect cardRect = {
-            outerPadding + (i * (cardSize + outerPadding)),
-            outerPadding,
-            cardSize,
-            cardSize
+        const Rect rect = {
+            SHAPE_BAR_OUTER_PADDING + (i * (SHAPE_PREVIEW_SIZE + SHAPE_BAR_OUTER_PADDING)) - this->_shapeBarScrollOffset,
+            SHAPE_BAR_OUTER_PADDING,
+            SHAPE_PREVIEW_SIZE,
+            SHAPE_PREVIEW_SIZE
         };
 
-        this->_shapePreviews[i].draw(*this->_graphic, cardRect);
+        if (rect.x < 0.0 || rect.x + rect.w > screenWidth)
+            continue;
+        this->_shapePreviews[i].draw(*this->_graphic, rect);
     }
 }
 

@@ -38,12 +38,14 @@ class Engine {
     std::vector<std::size_t> _shapeTransformCounts;
     mutable std::shared_mutex _sceneMutex;
     bool _cameraMoving = false;
+    double _shapeBarScrollOffset = 0;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
     void rebuildBVH();
     void syncBVHTransforms();
     void loadShapePreviews();
+    void scrollShapeBar(double delta);
     void drawShapeBar();
 
     public:
