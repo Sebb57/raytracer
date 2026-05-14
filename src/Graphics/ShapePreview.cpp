@@ -1,0 +1,57 @@
+/*
+** EPITECH PROJECT, 2026
+** Raytracer
+** File description:
+** ShapePreview
+*/
+
+#include "Graphics/ShapePreview.hpp"
+#include <cctype>
+
+namespace {
+
+constexpr double PREVIEW_INSET = 5.0;
+constexpr double PREVIEW_LABEL_GAP = 2.0;
+constexpr double PREVIEW_BOTTOM_PADDING = 2.0;
+constexpr unsigned int PREVIEW_LABEL_SIZE = 10;
+
+}
+
+std::string RayTracer::ShapePreview::buildSpritePath(const std::string& shapeName)
+{
+    return "assets/" + shapeName + ".png";
+}
+
+std::string RayTracer::ShapePreview::buildLabel(const std::string& shapeName)
+{
+    if (shapeName.empty())
+        return shapeName;
+
+    std::string label = shapeName;
+
+    label[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(label[0])));
+    return label;
+}
+
+RayTracer::ShapePreview::ShapePreview(const std::string& shapeName) :
+    _shapeName(shapeName),
+    _spritePath(buildSpritePath(shapeName)),
+    _label(buildLabel(shapeName))
+{
+}
+
+void RayTracer::ShapePreview::draw(IGraphic& graphic, Rect rect) const
+{
+    const double labelAreaHeight = PREVIEW_LABEL_SIZE + PREVIEW_LABEL_GAP + PREVIEW_BOTTOM_PADDING;
+    const double previewSize = (rect.h - labelAreaHeight) < rect.w ? (rect.h - labelAreaHeight) : rect.w;
+    const Rect previewRect = {rect.x + ((rect.w - previewSize) / 2.0), rect.y, previewSize, previewSize};
+
+    graphic.drawRectangle(previewRect, {255, 255, 255, 255});
+    graphic.drawSprite(this->_spritePath, {previewRect.x + PREVIEW_INSET, previewRect.y + PREVIEW_INSET, previewRect.w - (PREVIEW_INSET * 2), previewRect.h - (PREVIEW_INSET * 2)});
+    graphic.drawText(
+        this->_label,
+        rect.x + ((rect.w - graphic.getTextWidth(this->_label, PREVIEW_LABEL_SIZE)) / 2),
+        previewRect.y + previewRect.h + PREVIEW_LABEL_GAP,
+        PREVIEW_LABEL_SIZE
+    );
+}

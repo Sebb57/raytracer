@@ -99,6 +99,7 @@ add_executable(${PROJECT_NAME}
     src/DynamicLibrary.cpp
     src/raytracer.cpp
     src/Graphics/SFML.cpp
+    src/Graphics/ShapePreview.cpp
     src/RayTracer/Camera.cpp
     src/RayTracer/Engine.cpp
     src/RayTracer/Rectangle3D.cpp

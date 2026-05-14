@@ -10,6 +10,7 @@
     #define ENGINE_HPP_
 
 #include "Graphics/IGraphic.hpp"
+#include "Graphics/ShapePreview.hpp"
 #include "DynamicLibrary.hpp"
 #include "RayTracer/BVH.hpp"
 #include "RayTracer/Camera.hpp"
@@ -32,6 +33,7 @@ class Engine {
     std::vector<IShape*> _infiniteShapes;
     std::vector<IShape*> _boundedShapes;
     std::vector<std::unique_ptr<ILight>> _lights;
+    std::vector<ShapePreview> _shapePreviews;
     BVH _bvh;
     std::vector<std::size_t> _shapeTransformCounts;
     mutable std::shared_mutex _sceneMutex;
@@ -41,6 +43,7 @@ class Engine {
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
     void rebuildBVH();
     void syncBVHTransforms();
+    void drawShapeBar();
 
     public:
         Engine();

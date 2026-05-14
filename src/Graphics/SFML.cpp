@@ -110,6 +110,16 @@ void RayTracer::SFML::drawText(std::string textString, double x, double y, unsig
     this->_window->draw(text);
 }
 
+double RayTracer::SFML::getTextWidth(std::string textString, unsigned int characterSize) const
+{
+    sf::Text text;
+
+    text.setFont(*this->_font);
+    text.setString(textString);
+    text.setCharacterSize(characterSize);
+    return text.getLocalBounds().width;
+}
+
 void RayTracer::SFML::display()
 {
     sf::Texture texture;

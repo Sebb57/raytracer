@@ -80,6 +80,7 @@ void RayTracer::Engine::syncBVHTransforms()
 RayTracer::Engine::Engine()
 {
     this->_graphic = std::make_unique<SFML>("Raytracer");
+    this->_shapePreviews.emplace_back("sphere");
 
     Parser parser;
     Scene scene = parser.parseFile("config.config");
@@ -182,6 +183,25 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
         this->_camera->switchViewMode();
 }
 
+void RayTracer::Engine::drawShapeBar()
+{
+    constexpr double shapeBarHeight = 100.0;
+    constexpr double outerPadding = 5.0;
+    constexpr double cardSize = 90.0;
+
+    this->_graphic->drawRectangle({0, 0, static_cast<double>(this->_graphic->getWidth()), shapeBarHeight}, {200, 200, 200, 255});
+    for (std::size_t i = 0; i < this->_shapePreviews.size(); i++) {
+        const Rect cardRect = {
+            outerPadding + (i * (cardSize + outerPadding)),
+            outerPadding,
+            cardSize,
+            cardSize
+        };
+
+        this->_shapePreviews[i].draw(*this->_graphic, cardRect);
+    }
+}
+
 void RayTracer::Engine::display()
 {
     sf::Clock clock;
@@ -200,10 +220,7 @@ void RayTracer::Engine::display()
             RayTracer::setCameraMoving(this->_cameraMoving);
             this->start();
             this->_graphic->clear();
-            this->_graphic->drawRectangle({0, 0, static_cast<double>(this->_graphic->getWidth()), 100}, {200, 200, 200, 255});
-            this->_graphic->drawRectangle({5, 5, 90, 90}, {255, 255, 255, 255});
-            this->_graphic->drawSprite("assets/sphere.png", {10, 10, 80, 80});
-            this->_graphic->drawText("Sphere", 5, 90, 10);
+            this->drawShapeBar();
             this->_graphic->display();
             this->_cameraMoving = false;
             clock.restart();
