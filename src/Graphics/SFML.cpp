@@ -85,12 +85,14 @@ void RayTracer::SFML::drawPixel(double x, double y, Color color)
     this->_renderImage->setPixel(x, y, convertColor(color));
 }
 
-void RayTracer::SFML::drawRectangle(Rect rect, Color color)
+void RayTracer::SFML::drawRectangle(Rect rect, Color color, Color outColor, float outThickness)
 {
     sf::RectangleShape rectangle(sf::Vector2f(rect.w, rect.h));
 
     rectangle.setPosition(sf::Vector2f(rect.x, rect.y));
     rectangle.setFillColor(convertColor(color));
+    rectangle.setOutlineColor(convertColor(outColor));
+    rectangle.setOutlineThickness(outThickness);
     this->_window->draw(rectangle);
 }
 

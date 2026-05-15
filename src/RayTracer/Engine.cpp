@@ -285,6 +285,8 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
             this->_creationPanel = std::make_unique<CreationPanel>(this->_shapePreviews[i]);
             break;
         }
+        if (this->_creationPanel && this->_creationPanel->handleClick(this->_mouseX, this->_mouseY))
+            return;
     }
     if (event.type == RayTracer::Event::Type::MouseWheelScrolled && event.mouseY >= 0 && event.mouseY < SHAPE_BAR_HEIGHT)
         this->scrollShapeBar(event.wheelDelta);

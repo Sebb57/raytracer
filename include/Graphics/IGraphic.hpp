@@ -69,7 +69,7 @@ class IGraphic {
     public:
         virtual ~IGraphic() = default;
         virtual void drawPixel(double x, double y, Color color) = 0;
-        virtual void drawRectangle(Rect rect, Color color) = 0;
+        virtual void drawRectangle(Rect rect, Color color, Color outColor = {0, 0, 0, 0}, float outThickness = 0) = 0;
         virtual void drawSprite(std::string spritePath, Rect rect) = 0;
         virtual void drawText(std::string textString, double x, double y, unsigned int characterSize = 20, Color color = {0, 0, 0, 255}) = 0;
         virtual double getTextWidth(std::string textString, unsigned int characterSize = 20) const = 0;

@@ -34,7 +34,7 @@ class SFML : public AGraphic {
         ~SFML() = default;
 
         virtual void drawPixel(double x, double y, Color color) final;
-        virtual void drawRectangle(Rect rect, Color color) final;
+        virtual void drawRectangle(Rect rect, Color color, Color outColor, float outThickness) final;
         virtual void drawSprite(std::string spritePath, Rect rect) final;
         virtual void drawText(std::string textString, double x, double y, unsigned int characterSize, Color color) final;
         virtual double getTextWidth(std::string textString, unsigned int characterSize) const final;
