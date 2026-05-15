@@ -18,10 +18,6 @@
 
 namespace {
 
-std::mutex textureCacheMutex;
-std::unordered_map<std::string, std::shared_ptr<TextureData>> textureCache;
-std::once_flag magickInitFlag;
-
 bool hitScene(const RayTracer::Ray& ray, const std::vector<RayTracer::IShape*>& infiniteShapes,
     const RayTracer::BVH& bvh, double tMin, double tMax,RayTracer::HitRecord& closestHit)
 {
