@@ -10,11 +10,13 @@
 #include "RayTracer/Engine.hpp"
 #include "Math.hpp"
 #include "RayTracer/Lights.hpp"
+#include "Utils.hpp"
 #include "constants.hpp"
 #include "RayTracer/ThreadPool.hpp"
 #include "Parser.hpp"
 #include <algorithm>
 #include <atomic>
+#include <ctime>
 #include <shared_mutex>
 #include <stdexcept>
 #include <vector>
@@ -153,8 +155,11 @@ void RayTracer::Engine::start()
 }
 
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
-        this->_graphic->savePPM("test");
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P) {
+        std::string time = RayTracer::Utils::getTime();
+        this->_graphic->savePPM(time);
+        std::cout << "Scene saved as: " << time << " in the screenshots folder." << std::endl;
+    }
     if (event.type == RayTracer::Event::Type::KeyPressed) {
         this->_camera->inputpressed(event.key);
         if (this->_camera->iskeypressed())
