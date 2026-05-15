@@ -43,7 +43,7 @@ class SFML : public AGraphic {
         virtual void display() final;
         virtual bool isOpen() const final;
         virtual void close() final;
-        virtual bool pollEvent(Event& event) final;
+        virtual bool pollEvent(Event& event, bool text) final;
         virtual void savePPM(std::filesystem::path fileStem) final;
 
         virtual unsigned int getWidth() const final;

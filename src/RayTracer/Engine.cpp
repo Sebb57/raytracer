@@ -233,6 +233,13 @@ bool RayTracer::Engine::isMouseOverShapePreview(Rect rect) const
 }
 
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
+    if (event.type == Event::Type::TextEntered) {
+        if (event.keyChar == 27) { // 27 = Escape but too lazy to add a constexpr
+            this->_selectedShapePreviewIndex = -1;
+            this->_creationPanel.reset();
+        } else
+            this->_creationPanel->handleText(event.keyChar);
+    }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
         this->_graphic->savePPM("test");
     if (event.type == RayTracer::Event::Type::KeyPressed) {
@@ -296,7 +303,7 @@ void RayTracer::Engine::display()
     while (this->_graphic->isOpen()) {
         RayTracer::Event event;
 
-        while (this->_graphic->pollEvent(event)) {
+        while (this->_graphic->pollEvent(event, this->_creationPanel ? true : false)) {
             if (event.type == RayTracer::Event::Type::Closed) {
                 this->_graphic->close();
                 break;

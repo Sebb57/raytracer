@@ -25,6 +25,7 @@ struct Event {
         Closed,
         KeyPressed,
         KeyReleased,
+        TextEntered,
         MouseWheelScrolled,
         MouseMoved,
         MouseButtonPressed
@@ -57,6 +58,7 @@ struct Event {
 
     Type type = Type::None;
     Key key = Key::Unknown;
+    char keyChar = '\0';
     MouseButton mouseButton = MouseButton::None;
     double wheelDelta = 0.0;
     int mouseX = 0;
@@ -83,7 +85,7 @@ class IGraphic {
         virtual void display() = 0;
         virtual bool isOpen() const = 0;
         virtual void close() = 0;
-        virtual bool pollEvent(Event& event) = 0;
+        virtual bool pollEvent(Event& event, bool text = false) = 0;
         virtual void savePPM(std::filesystem::path fileStem) = 0;
 
         virtual unsigned int getWidth() const = 0;

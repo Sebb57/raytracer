@@ -197,7 +197,7 @@ void RayTracer::SFML::close()
     this->_window->close();
 }
 
-bool RayTracer::SFML::pollEvent(Event& event)
+bool RayTracer::SFML::pollEvent(Event& event, bool text)
 {
     sf::Event sfEvent;
 
@@ -207,14 +207,6 @@ bool RayTracer::SFML::pollEvent(Event& event)
     switch (sfEvent.type) {
         case sf::Event::Closed:
             event.type = Event::Type::Closed;
-            break;
-        case sf::Event::KeyPressed:
-            event.type = Event::Type::KeyPressed;
-            event.key = convertKey(sfEvent.key.code);
-            break;
-        case sf::Event::KeyReleased:
-            event.type = Event::Type::KeyReleased;
-            event.key = convertKey(sfEvent.key.code);
             break;
         case sf::Event::MouseWheelScrolled:
             event.type = Event::Type::MouseWheelScrolled;
@@ -236,6 +228,24 @@ bool RayTracer::SFML::pollEvent(Event& event)
         default:
             break;
     }
+    if (!text)
+        switch (sfEvent.type) {
+            case sf::Event::KeyPressed:
+                event.type = Event::Type::KeyPressed;
+                event.key = convertKey(sfEvent.key.code);
+                break;
+            case sf::Event::KeyReleased:
+                event.type = Event::Type::KeyReleased;
+                event.key = convertKey(sfEvent.key.code);
+                break;
+            default:
+                break;
+        }
+    else
+        if (sfEvent.type == sf::Event::TextEntered) {
+            event.type = Event::Type::TextEntered;
+            event.keyChar = sfEvent.text.unicode;
+        }
     return true;
 }
 

@@ -22,6 +22,11 @@ double getFieldY(const size_t i)
 
 }
 
+RayTracer::CreationPanel::CreationPanel(ShapePreview& shapePreview) : _shapePreview(shapePreview)
+{
+    this->_fieldsInput.fill("0, 0, 0");
+}
+
 bool RayTracer::CreationPanel::handleClick(double mouseX, double mouseY)
 {
     for (std::size_t i = 0; i < this->_fields.size(); i++) {
@@ -35,6 +40,19 @@ bool RayTracer::CreationPanel::handleClick(double mouseX, double mouseY)
     }
     this->_selectedTextBox = -1;
     return false;
+}
+
+bool RayTracer::CreationPanel::handleText(char c)
+{
+    (void) c;
+    if (this->_selectedTextBox >= this->_fieldsInput.size())
+        return false;
+
+    if ((c >= '0' && c <= '9') || c == ',' || c == ' ')
+        this->_fieldsInput[this->_selectedTextBox] += c;
+    if (c == '\b')
+        this->_fieldsInput[this->_selectedTextBox].pop_back();
+    return true;
 }
 
 void RayTracer::CreationPanel::draw(IGraphic& graphic)
@@ -56,7 +74,7 @@ void RayTracer::CreationPanel::draw(IGraphic& graphic)
             graphic.drawRectangle({this->_panelX + 25, fieldY + 22, PANEL_WIDTH - 50, 18}, {250, 251, 253, 255}, {200, 210, 220, 255}, 2);
         else
             graphic.drawRectangle({this->_panelX + 25, fieldY + 22, PANEL_WIDTH - 50, 18}, {250, 251, 253, 255});
-        graphic.drawText("0, 0, 0", this->_panelX + 27, fieldY + 24, 14, {35, 45, 60, 255});
+        graphic.drawText(this->_fieldsInput[i], this->_panelX + 27, fieldY + 24, 14, {35, 45, 60, 255});
     }
     graphic.drawRectangle({this->_panelX + 25, PANEL_Y + PANEL_HEIGHT - 60, PANEL_WIDTH - 50, 34}, {210, 220, 235, 255});
     graphic.drawText("Create", this->_panelX + 48, PANEL_Y + PANEL_HEIGHT - 53, 14, {50, 70, 105, 255});

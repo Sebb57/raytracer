@@ -20,6 +20,7 @@ class CreationPanel {
     ShapePreview& _shapePreview;
     std::size_t _selectedTextBox = -1;
     double _panelX;
+    std::array<std::string, 4> _fieldsInput;
 
     static constexpr std::array<std::string_view, 4> _fields = {
         "Position:",
@@ -29,8 +30,9 @@ class CreationPanel {
     };
 
     public:
-        explicit CreationPanel(ShapePreview& shapePreview) : _shapePreview(shapePreview) {}
+        explicit CreationPanel(ShapePreview& shapePreview);
         bool handleClick(double mouseX, double mouseY);
+        bool handleText(char c);
         void draw(IGraphic& graphic);
 };
 
