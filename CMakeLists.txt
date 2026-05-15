@@ -46,6 +46,7 @@ set(RAYTRACER_SHAPE_TARGETS
     raytracer_shape_sphere
     raytracer_shape_plane
     raytracer_shape_infinite_cone
+    raytracer_shape_infinite_cylinder
     raytracer_shape_cone
     raytracer_shape_cylinder
     raytracer_shape_torus
@@ -71,6 +72,10 @@ add_library(raytracer_shape_plane SHARED
 
 add_library(raytracer_shape_infinite_cone SHARED
     src/RayTracer/Shapes/InfiniteCone.cpp
+)
+
+add_library(raytracer_shape_infinite_cylinder SHARED
+    src/RayTracer/Shapes/InfiniteCylinder.cpp
 )
 
 add_library(raytracer_shape_cone SHARED

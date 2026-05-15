@@ -55,6 +55,7 @@ namespace RayTracer {
             // Shapes parser
             ShapeDef parseSphere(const libconfig::Setting& sphereSettings);
             ShapeDef parsePlane(const libconfig::Setting& planeSettings);
+            ShapeDef parseInfiniteCylinder(const libconfig::Setting& cylinderSettings);
             ShapeDef parseCylinder(const libconfig::Setting& cylinderSettings);
             ShapeDef parseInfiniteCone(const libconfig::Setting& coneSettings);
             ShapeDef parseCone(const libconfig::Setting& coneSettings);

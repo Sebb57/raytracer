@@ -43,6 +43,12 @@ Scene Parser::parseFile(const std::string& filename)
                 scene.shapeDefs.push_back(parseCylinder(cylinders[i]));
         }
 
+        if (primitives.exists("infinite_cylinders")) {
+            const libconfig::Setting& infinite_cylinders = primitives["infinite_cylinders"];
+            for (int i = 0; i < infinite_cylinders.getLength(); ++i)
+                scene.shapeDefs.push_back(parseInfiniteCylinder(infinite_cylinders[i]));
+        }
+
         if (primitives.exists("cones")) {
             const libconfig::Setting& cones = primitives["cones"];
             for (int i = 0; i < cones.getLength(); ++i)
@@ -117,6 +123,13 @@ ShapeDef Parser::parsePlane(const libconfig::Setting& planeSettings)
 {
     ShapeDef def;
     fillShapeParameters(planeSettings, def, "plugins/libraytracer_shape_plane.so");
+    return def;
+}
+
+ShapeDef Parser::parseInfiniteCylinder(const libconfig::Setting& cylinderSettings)
+{
+    ShapeDef def;
+    fillShapeParameters(cylinderSettings, def, "plugins/libraytracer_shape_infinite_cylinder.so");
     return def;
 }
 
