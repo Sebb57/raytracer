@@ -15,44 +15,10 @@
 #include <random>
 #include <thread>
 #include "constants.hpp"
-#include <atomic>
 
-namespace {
-
-std::atomic<bool> cameraMoved;
-
-}
-
-void RayTracer::setCameraMoving(bool moved)
+RayTracer::Color RayTracer::PointLight::compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const
 {
-    cameraMoved.store(moved, std::memory_order_relaxed);
-}
-
-static std::linear_congruential_engine<uint32_t, 1664525u, 1013904223u, 0> OptimizedRand()
-{
-    uint32_t seed = std::hash<std::thread::id>{}(std::this_thread::get_id());
-
-    return std::linear_congruential_engine<uint32_t, 1664525u, 1013904223u, 0>(seed);
-}
-
-Math::Vector3D randomInSphere()
-{
-    thread_local auto lce = OptimizedRand();
-    double invMax = 1.0 / lce.max();
-    double x, y, z;
-
-    do {
-        x = (double)(lce()) * invMax * 2.0 - 1.0;
-        y = (double)(lce()) * invMax * 2.0 - 1.0;
-        z = (double)(lce()) * invMax * 2.0 - 1.0;
-    } while (x * x + y * y + z * z > 1.0);
-
-    return Math::Vector3D(x, y, z);
-}
-
-RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const
-{
-    int lightSamples = cameraMoved.load(std::memory_order_relaxed) ? 1 : LIGHTSAMPLES;
+    int lightSamples = isCameraMoving() ? 1 : LIGHTSAMPLES;
     const RayTracer::Color mixedColor = RayTracer::Color::mixColor(hit.color, this->_color);
     const Math::Point3D shadowOrigin = hit.point + hit.normal * 1e-4;
     double visibleLight = 0.0;
@@ -99,15 +65,8 @@ RayTracer::Color RayTracer::DirectLight::compute(const HitRecord& hit, const std
             }
         }
         if (!occluded)
-            visibleLight += nDotL;
+            visibleLight += nDotL / std::max(distSquared, 1e-6);
     }
 
     return mixedColor * (this->_intensity * (visibleLight / lightSamples));
-}
-
-RayTracer::Color RayTracer::AmbientLight::compute(const HitRecord& hit, const std::vector<IShape*>& infiniteShapes, const BVH& bvh) const
-{
-    (void)infiniteShapes;
-    (void)bvh;
-    return RayTracer::Color::mixColor(hit.color, this->_color) * this->_intensity;
 }

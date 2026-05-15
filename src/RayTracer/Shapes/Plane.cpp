@@ -6,6 +6,7 @@
 */
 
 #include "RayTracer/Plane.hpp"
+#include "Math/Vector3D.hpp"
 #include "RayTracer/ShapeParameters.hpp"
 #include "constants.hpp"
 
@@ -42,6 +43,10 @@ bool RayTracer::Plane::hits(const Ray& ray, double tMin, double tMax, HitRecord&
         return false;
     rec.t = t;
     rec.point = ray.at(t);
+    rec.u = rec.point.x * 0.04;
+    rec.v = rec.point.z * 0.04;
+    rec.u = rec.u - floor(rec.u);
+    rec.v = rec.v - floor(rec.v);
     rec.normal = this->_normal;
     rec.color = this->_color;
     return true;

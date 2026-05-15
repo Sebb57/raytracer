@@ -2,17 +2,18 @@
 ** EPITECH PROJECT, 2026
 ** Raytracer
 ** File description:
-** Cone.cpp
+** InfiniteCone.cpp
 */
 
 #include "constants.hpp"
-#include "RayTracer/Cone.hpp"
+#include "RayTracer/InfiniteCone.hpp"
 #include "RayTracer/ShapeParameters.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
 
-bool RayTracer::Cone::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
+
+bool RayTracer::InfiniteCone::hits(const Ray& ray, double tMin, double tMax, HitRecord& rec) const
 {
     const double epsilon = 1e-6;
     const double radius = this->_scale.x;
@@ -58,10 +59,6 @@ bool RayTracer::Cone::hits(const Ray& ray, double tMin, double tMax, HitRecord& 
             Math::Point3D point = ray.at(t);
             const Math::Vector3D rel = point - this->_origin;
             const double localY = -rel.dot(axis);
-
-            if (localY > 0.0 || localY < -height)
-                continue;
-
             const Math::Vector3D localPoint(rel.dot(u), localY, rel.dot(v));
             const Math::Vector3D localNormal(localPoint.x, -angleValue * localPoint.y, localPoint.z);
             Math::Vector3D normal = (u * localNormal.x) + (axis * (-localNormal.y)) + (v * localNormal.z);
@@ -77,60 +74,16 @@ bool RayTracer::Cone::hits(const Ray& ray, double tMin, double tMax, HitRecord& 
         }
     }
 
-    if (std::abs(dir.y) > epsilon) {
-        const double tCap = (-height - oc.y) / dir.y;
-
-        if (tCap > std::max(tMin, epsilon) && tCap < closestT) {
-            Math::Point3D point = ray.at(tCap);
-            const Math::Vector3D rel = point - this->_origin;
-            const double dx = rel.dot(u);
-            const double dz = rel.dot(v);
-
-            if (dx * dx + dz * dz <= radius * radius) {
-                closestT = tCap;
-                hit = true;
-                tempRec.t = tCap;
-                tempRec.point = point;
-                tempRec.normal = axis.normalize();
-                if (tempRec.normal.dot(ray.direction) > 0.0)
-                    tempRec.normal *= -1;
-                tempRec.color = this->_color;
-            }
-        }
-    }
-
     if (hit)
         rec = tempRec;
+    rec.u = atan2(rec.point.z, rec.point.x) / (2 * M_PI) + 0.5;
+    rec.v = this->_scale.y * 0.04;
     return hit;
 }
 
-std::optional<RayTracer::AABB> RayTracer::Cone::boundingBox() const
+std::optional<RayTracer::AABB> RayTracer::InfiniteCone::boundingBox() const
 {
-    const double epsilon = 1e-6;
-    const double radius = this->_scale.x;
-    const double height = this->_scale.y;
-    Math::Vector3D axis = this->_direction.normalize();
-
-    if (axis.length() < epsilon)
-        axis = Math::Vector3D(0.0, -1.0, 0.0);
-
-    const Math::Point3D baseCenter = this->_origin + axis * height;
-    const double extentX = radius * std::sqrt(std::max(0.0, 1.0 - axis.x * axis.x));
-    const double extentY = radius * std::sqrt(std::max(0.0, 1.0 - axis.y * axis.y));
-    const double extentZ = radius * std::sqrt(std::max(0.0, 1.0 - axis.z * axis.z));
-
-    return AABB(
-        Math::Point3D(
-            std::min(this->_origin.x, baseCenter.x - extentX),
-            std::min(this->_origin.y, baseCenter.y - extentY),
-            std::min(this->_origin.z, baseCenter.z - extentZ)
-        ),
-        Math::Point3D(
-            std::max(this->_origin.x, baseCenter.x + extentX),
-            std::max(this->_origin.y, baseCenter.y + extentY),
-            std::max(this->_origin.z, baseCenter.z + extentZ)
-        )
-    );
+    return std::nullopt;
 }
 
 extern "C" {
@@ -141,7 +94,7 @@ extern "C" {
 
     RayTracer::IShape *create(const RayTracer::ShapeParameters& parameters)
     {
-        return new RayTracer::Cone(
+        return new RayTracer::InfiniteCone(
             parameters.origin,
             parameters.color,
             parameters.direction,

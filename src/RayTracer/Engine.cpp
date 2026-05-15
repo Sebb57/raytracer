@@ -235,32 +235,15 @@ bool RayTracer::Engine::isMouseOverShapePreview(Rect rect) const
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
         this->_graphic->savePPM("test");
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Left) {
-        this->_cameraMoving = true;
-        this->_camera->moveLeft();
+    if (event.type == RayTracer::Event::Type::KeyPressed) {
+        this->_camera->inputpressed(event.key);
+        if (this->_camera->iskeypressed())
+            this->_cameraMoving = true;
     }
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Right) {
-        this->_cameraMoving = true;
-        this->_camera->moveRight();
+    if (event.type == RayTracer::Event::Type::KeyReleased) {
+        this->_camera->inputreleased(event.key);
     }
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Z) {
-        this->_cameraMoving = true;
-        this->_camera->moveForward();
-    }
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::S) {
-        this->_cameraMoving = true;
-        this->_camera->moveBackward();
-    }
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Up) {
-        this->_cameraMoving = true;
-        this->_camera->moveUp();
-    }
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Down) {
-        this->_cameraMoving = true;
-        this->_camera->moveDown();
-    }
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
-        this->_camera->switchViewMode();
+
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Escape) {
         this->_selectedShapePreviewIndex = -1;
         this->_creationPanel.reset();
@@ -326,6 +309,7 @@ void RayTracer::Engine::display()
         }
         if (clock.getElapsedTime().asSeconds() >= frameTime) {
             RayTracer::setCameraMoving(this->_cameraMoving);
+            this->_camera->move();
             this->start();
             this->_graphic->clear();
             this->drawShapeBar();
@@ -333,7 +317,8 @@ void RayTracer::Engine::display()
             if (this->_creationPanel)
                 this->_creationPanel->draw(*this->_graphic);
             this->_graphic->display();
-            this->_cameraMoving = false;
+            if (!this->_camera->iskeypressed())
+                this->_cameraMoving = false;
             clock.restart();
         }
     }

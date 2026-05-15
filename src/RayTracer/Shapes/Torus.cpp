@@ -180,6 +180,10 @@ bool RayTracer::Torus::hits(const Ray& ray, double tMin, double tMax, HitRecord&
     rec.normal = normalWorld.normalize();
     if (rec.normal.dot(ray.direction) > 0.0)
         rec.normal *= -1;
+    rec.u = atan2(rec.point.z, rec.point.x) / (2 * M_PI) + 0.5;
+    double radDist = std::sqrt((rec.point.x * rec.point.x) + (rec.point.y + rec.point.y));
+    double theta = atan2(rec.point.y, radDist - this->_scale.x);
+    rec.v = theta / (2 * M_PI) + 0.5;
     return true;
 }
 

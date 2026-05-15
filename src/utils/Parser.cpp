@@ -6,6 +6,7 @@
 */
 
 #include "Parser.hpp"
+#include "RayTracer/Color.hpp"
 #include <iostream>
 
 using namespace RayTracer;
@@ -89,7 +90,7 @@ std::unique_ptr<Camera> Parser::parseCamera(const libconfig::Setting& cameraSett
             aspectRatio = width / height;
     }
 
-    std::cout << "Creating camera with: " << origin.x << ", " << origin.y << ", " << origin.z << std::endl;
+    // std::cout << "Creating camera with: " << origin.x << ", " << origin.y << ", " << origin.z << std::endl;
     return std::make_unique<Camera>(origin, rotation, fov, aspectRatio);
 }
 
@@ -179,7 +180,13 @@ Color Parser::setColor(const libconfig::Setting& settings)
                 material = Material::Mirror();
                 break;
             case GLASS: {
-                material = Material::Glass(1.5);
+                material = Material::Glass();
+                break;
+            }
+            case CUSTOM: {
+                std::string asset = "./assets/world.png";
+                settings.lookupValue("asset", asset);
+                material = Material::Custom(asset);
                 break;
             }
             default:

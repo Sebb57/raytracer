@@ -9,21 +9,41 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MAGICKXX REQUIRED IMPORTED_TARGET Magick++)
+
+set(COMPILE_FLAGS
+    -Wall
+    -Wextra
+    -Werror
+    -Ofast
+    -flto=auto
+    -march=native
+)
+if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    list(APPEND COMPILE_FLAGS -ggdb3)
+endif()
 
 set(RAYTRACER_COMMON_SOURCES
+    src/RayTracer/Engine.cpp
+    src/RayTracer/Camera.cpp
+    src/DynamicLibrary.cpp
+    src/Graphics/CreationPanel.cpp
+    src/Graphics/SFML.cpp
+    src/Graphics/ShapePreview.cpp
     src/Math/Vector3D.cpp
     src/Math/Point3D.cpp
     src/RayTracer/Color.cpp
-    src/RayTracer/AShape.cpp
-    src/RayTracer/AABB.cpp
-    src/RayTracer/BVH.cpp
+    src/RayTracer/Shapes/AShape.cpp
+    src/RayTracer/BVH/AABB.cpp
+    src/RayTracer/BVH/BVH.cpp
     src/RayTracer/Ray.cpp
-    src/RayTracer/Rectangle3D.cpp
-    src/RayTracer/Sphere.cpp
-    src/RayTracer/Cylinder.cpp
-    src/RayTracer/Torus.cpp
-    src/RayTracer/Lights.cpp
+    src/RayTracer/Lights/direct.cpp
+    src/RayTracer/Lights/ambiants.cpp
+    src/RayTracer/Lights/point.cpp
+    src/RayTracer/Lights/utils.cpp
     src/utils/Utils.cpp
+    src/utils/Parser.cpp
 )
 
 set(RAYTRACER_SHAPE_TARGETS
@@ -42,51 +62,41 @@ add_library(raytracer_shape_common STATIC
 target_include_directories(raytracer_shape_common PUBLIC include)
 
 target_compile_options(raytracer_shape_common PRIVATE
-    -Wall
-    -Wextra
-    -Werror
-    -ggdb3 # debug
-    -Ofast
-    -flto
-    -march=native
-    -ffast-math
+    ${COMPILE_FLAGS}
+)
+
+target_link_libraries(raytracer_shape_common PUBLIC
+    PkgConfig::MAGICKXX
 )
 
 add_library(raytracer_shape_sphere SHARED
-    src/RayTracer/Sphere.cpp
+    src/RayTracer/Shapes/Sphere.cpp
 )
 
 add_library(raytracer_shape_plane SHARED
-    src/RayTracer/Plane.cpp
+    src/RayTracer/Shapes/Plane.cpp
 )
 
 add_library(raytracer_shape_infinite_cone SHARED
-    src/RayTracer/InfiniteCone.cpp
+    src/RayTracer/Shapes/InfiniteCone.cpp
 )
 
 add_library(raytracer_shape_cone SHARED
-    src/RayTracer/Cone.cpp
+    src/RayTracer/Shapes/Cone.cpp
 )
 
 add_library(raytracer_shape_cylinder SHARED
-    src/RayTracer/Cylinder.cpp
+    src/RayTracer/Shapes/Cylinder.cpp
 )
 
 add_library(raytracer_shape_torus SHARED
-    src/RayTracer/Torus.cpp
+    src/RayTracer/Shapes/Torus.cpp
 )
 
 foreach(shape_target IN LISTS RAYTRACER_SHAPE_TARGETS)
     target_include_directories(${shape_target} PUBLIC include)
     target_compile_options(${shape_target} PRIVATE
-        -Wall
-        -Wextra
-        -Werror
-        -ggdb3 # debug
-        -Ofast
-        -flto
-        -march=native
-        -ffast-math #opti mais à retirer si resultat pas précis
+        ${COMPILE_FLAGS}
     )
     target_link_libraries(${shape_target} PRIVATE raytracer_shape_common)
     set_target_properties(${shape_target} PROPERTIES
@@ -96,28 +106,12 @@ endforeach()
 
 add_executable(${PROJECT_NAME}
     src/main.cpp
-    src/DynamicLibrary.cpp
-    src/raytracer.cpp
-    src/Graphics/CreationPanel.cpp
-    src/Graphics/SFML.cpp
-    src/Graphics/ShapePreview.cpp
-    src/RayTracer/Camera.cpp
-    src/RayTracer/Engine.cpp
-    src/RayTracer/Rectangle3D.cpp
-    src/utils/Parser.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 target_compile_options(${PROJECT_NAME} PRIVATE
-    -Wall
-    -Wextra
-    -Werror
-    -ggdb3 # debug
-    -Ofast
-    -flto
-    -march=native
-    -ffast-math #opti mais à retirer si resultat pas précis
+    ${COMPILE_FLAGS}
 )
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
