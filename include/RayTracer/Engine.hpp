@@ -43,7 +43,7 @@ class Engine {
     double _shapeBarScrollOffset = 0;
     int _mouseX = 0;
     int _mouseY = 0;
-    std::size_t _selectedShapePreviewIndex;
+    std::size_t _selectedShapePreviewIndex = -1;
     std::unique_ptr<CreationPanel> _creationPanel;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
