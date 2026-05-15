@@ -81,6 +81,11 @@ std::unique_ptr<RayTracer::IShape> RayTracer::Engine::instantiateShape(const std
     return std::unique_ptr<IShape>(create(parameters));
 }
 
+void RayTracer::Engine::addShape(const std::string& path, const ShapeParameters& parameters)
+{
+    this->_shapes.push_back(std::move(this->instantiateShape(path, parameters)));
+}
+
 void RayTracer::Engine::rebuildBVH()
 {
     std::unique_lock<std::shared_mutex> lock(this->_sceneMutex);
@@ -275,7 +280,7 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
             this->_creationPanel = std::make_unique<CreationPanel>(this->_shapePreviews[i]);
             break;
         }
-        if (this->_creationPanel && this->_creationPanel->handleClick(this->_mouseX, this->_mouseY))
+        if (this->_creationPanel && this->_creationPanel->handleClick(this->_mouseX, this->_mouseY, *this))
             return;
     }
     if (event.type == RayTracer::Event::Type::MouseWheelScrolled && event.mouseY >= 0 && event.mouseY < SHAPE_BAR_HEIGHT)

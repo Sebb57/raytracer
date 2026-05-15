@@ -16,6 +16,8 @@
 
 namespace RayTracer {
 
+class Engine;
+
 class CreationPanel {
     ShapePreview& _shapePreview;
     std::size_t _selectedTextBox = -1;
@@ -31,7 +33,7 @@ class CreationPanel {
 
     public:
         explicit CreationPanel(ShapePreview& shapePreview);
-        bool handleClick(double mouseX, double mouseY);
+        bool handleClick(double mouseX, double mouseY, Engine& engine);
         bool handleText(char c);
         void draw(IGraphic& graphic);
 };

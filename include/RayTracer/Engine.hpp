@@ -62,6 +62,7 @@ class Engine {
         void start();
         void display();
         void handleEvent(RayTracer::Event &event);
+        void addShape(const std::string& path, const ShapeParameters& parameters);
 };
 
 }

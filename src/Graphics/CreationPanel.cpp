@@ -7,6 +7,13 @@
 
 #include "constants.hpp"
 #include "Graphics/CreationPanel.hpp"
+#include "Math/Point3D.hpp"
+#include "Math/Vector3D.hpp"
+#include "RayTracer/Color.hpp"
+#include "RayTracer/Engine.hpp"
+#include "RayTracer/ShapeParameters.hpp"
+#include <exception>
+#include <regex>
 #include <string>
 
 namespace {
@@ -20,6 +27,7 @@ double getFieldY(const size_t i)
     return PANEL_Y + 210 + (i * 44);
 }
 
+
 }
 
 RayTracer::CreationPanel::CreationPanel(ShapePreview& shapePreview) : _shapePreview(shapePreview)
@@ -27,7 +35,8 @@ RayTracer::CreationPanel::CreationPanel(ShapePreview& shapePreview) : _shapePrev
     this->_fieldsInput.fill("0, 0, 0");
 }
 
-bool RayTracer::CreationPanel::handleClick(double mouseX, double mouseY)
+#include <iostream>
+bool RayTracer::CreationPanel::handleClick(double mouseX, double mouseY, Engine& engine)
 {
     for (std::size_t i = 0; i < this->_fields.size(); i++) {
         const Rect rect = {this->_panelX + 25, getFieldY(i) + 22, PANEL_WIDTH - 50, 18};
@@ -37,6 +46,34 @@ bool RayTracer::CreationPanel::handleClick(double mouseX, double mouseY)
                 this->_selectedTextBox = i;
                 return true;
             }
+    }
+
+    const Rect createButtonRect = {this->_panelX + 25, PANEL_Y + PANEL_HEIGHT - 60, PANEL_WIDTH - 50, 34};
+    if (mouseX >= createButtonRect.x && mouseX <= createButtonRect.x + createButtonRect.w &&
+        mouseY >= createButtonRect.y && mouseY <= createButtonRect.y + createButtonRect.h) {
+        ShapeParameters params;
+        std::regex pattern("\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*,\\s*(-?\\d+\\.?\\d*)\\s*");
+        std::smatch match;
+
+        if (!std::regex_match(this->_fieldsInput[0], match, pattern))
+            return false;
+        params.origin = Math::Point3D(std::stof(match[1]), std::stof(match[2]), std::stof(match[3]));
+
+        if (!std::regex_match(this->_fieldsInput[1], match, pattern))
+            return false;
+        params.direction = Math::Vector3D(std::stof(match[1]), std::stof(match[2]), std::stof(match[3]));
+
+        if (!std::regex_match(this->_fieldsInput[2], match, pattern))
+            return false;
+        params.scale = Math::Vector3D(std::stof(match[1]), std::stof(match[2]), std::stof(match[3]));
+
+        if (!std::regex_match(this->_fieldsInput[3], match, pattern))
+            return false;
+        params.color = RayTracer::Color(std::stof(match[1]), std::stof(match[2]), std::stof(match[3]), 255);
+
+        params.direction = {0, 1, 0};
+        engine.addShape("plugins/libraytracer_shape_" + this->_shapePreview.getShapeName() + ".so", params);
+        return true;
     }
     this->_selectedTextBox = -1;
     return false;
@@ -48,9 +85,9 @@ bool RayTracer::CreationPanel::handleText(char c)
     if (this->_selectedTextBox >= this->_fieldsInput.size())
         return false;
 
-    if ((c >= '0' && c <= '9') || c == ',' || c == ' ')
+    if ((c >= '0' && c <= '9') || c == ',' || c == ' ' || c == '-')
         this->_fieldsInput[this->_selectedTextBox] += c;
-    if (c == '\b')
+    if (c == '\b' && !this->_fieldsInput[this->_selectedTextBox].empty())
         this->_fieldsInput[this->_selectedTextBox].pop_back();
     return true;
 }
