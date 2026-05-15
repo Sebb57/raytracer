@@ -37,6 +37,20 @@ RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
     }
 }
 
+RayTracer::Event::MouseButton convertMouseButton(sf::Mouse::Button button)
+{
+    switch (button) {
+        case sf::Mouse::Left:
+            return RayTracer::Event::MouseButton::Left;
+        case sf::Mouse::Right:
+            return RayTracer::Event::MouseButton::Right;
+        case sf::Mouse::Middle:
+            return RayTracer::Event::MouseButton::Middle;
+        default:
+            return RayTracer::Event::MouseButton::None;
+    }
+}
+
 sf::Color convertColor(RayTracer::Color color)
 {
     return sf::Color(std::clamp(color.r, 0., 255.), std::clamp(color.g, 0., 255.), std::clamp(color.b, 0., 255.), color.a);
@@ -120,13 +134,17 @@ double RayTracer::SFML::getTextWidth(std::string textString, unsigned int charac
     return text.getLocalBounds().width;
 }
 
-void RayTracer::SFML::display()
+void RayTracer::SFML::drawRayTracer()
 {
     sf::Texture texture;
     texture.loadFromImage(*this->_renderImage);
     sf::Sprite sprite(texture);
     sprite.setPosition(sf::Vector2f(0, this->_shapeBarSize));
     this->_window->draw(sprite);
+}
+
+void RayTracer::SFML::display()
+{
     this->_window->display();
 }
 
@@ -196,6 +214,12 @@ bool RayTracer::SFML::pollEvent(Event& event)
             event.type = Event::Type::MouseMoved;
             event.mouseX = sfEvent.mouseMove.x;
             event.mouseY = sfEvent.mouseMove.y;
+            break;
+        case sf::Event::MouseButtonPressed:
+            event.type = Event::Type::MouseButtonPressed;
+            event.mouseButton = convertMouseButton(sfEvent.mouseButton.button);
+            event.mouseX = sfEvent.mouseButton.x;
+            event.mouseY = sfEvent.mouseButton.y;
             break;
         default:
             break;

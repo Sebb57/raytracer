@@ -5,14 +5,14 @@
 ** Engine.cpp
 */
 
-#include "Graphics/SFML.hpp"
-#include "DynamicLibrary.hpp"
-#include "RayTracer/Engine.hpp"
-#include "Math.hpp"
-#include "RayTracer/Lights.hpp"
 #include "constants.hpp"
-#include "RayTracer/ThreadPool.hpp"
+#include "DynamicLibrary.hpp"
+#include "Graphics/SFML.hpp"
+#include "Math.hpp"
 #include "Parser.hpp"
+#include "RayTracer/Engine.hpp"
+#include "RayTracer/Lights.hpp"
+#include "RayTracer/ThreadPool.hpp"
 #include <algorithm>
 #include <atomic>
 #include <filesystem>
@@ -25,10 +25,9 @@ namespace {
 
 constexpr std::string_view PLUGIN_SHAPE_PREFIX = "libraytracer_shape_";
 const std::filesystem::path PLUGINS_DIR = "plugins";
-constexpr double SHAPE_BAR_HEIGHT = 100.0;
-constexpr double SHAPE_BAR_OUTER_PADDING = 5.0;
-constexpr double SHAPE_PREVIEW_SIZE = 90.0;
-constexpr double SHAPE_BAR_SCROLL_STEP = 30.0;
+constexpr double SHAPE_BAR_OUTER_PADDING = 5;
+constexpr double SHAPE_PREVIEW_SIZE = 90;
+constexpr double SHAPE_BAR_SCROLL_STEP = 30;
 
 std::string shapeNameFromPluginPath(const std::filesystem::path& pluginPath)
 {
@@ -46,6 +45,16 @@ double shapeBarContentWidth(std::size_t shapeCount)
     if (shapeCount == 0)
         return 0;
     return SHAPE_BAR_OUTER_PADDING + (shapeCount * SHAPE_PREVIEW_SIZE) + ((shapeCount - 1) * SHAPE_BAR_OUTER_PADDING) + SHAPE_BAR_OUTER_PADDING;
+}
+
+RayTracer::Rect shapePreviewRectFromIndex(std::size_t index, double scrollOffset)
+{
+    return {
+        SHAPE_BAR_OUTER_PADDING + (index * (SHAPE_PREVIEW_SIZE + SHAPE_BAR_OUTER_PADDING)) - scrollOffset,
+        SHAPE_BAR_OUTER_PADDING,
+        SHAPE_PREVIEW_SIZE,
+        SHAPE_PREVIEW_SIZE
+    };
 }
 
 DynamicLibrary& RayTracer::Engine::loadShapeLibrary(const std::string& path)
@@ -111,6 +120,7 @@ void RayTracer::Engine::loadShapePreviews()
     std::vector<std::filesystem::path> pluginPaths;
 
     this->_shapePreviews.clear();
+    this->_shapePreviewPluginPaths.clear();
     if (!std::filesystem::exists(PLUGINS_DIR))
         return;
     for (const auto& entry : std::filesystem::directory_iterator(PLUGINS_DIR)) {
@@ -123,8 +133,10 @@ void RayTracer::Engine::loadShapePreviews()
         try {
             DynamicLibrary library(pluginPath.string());
 
-            if (library.type && library.type() == TYPE_SHAPE)
+            if (library.type && library.type() == TYPE_SHAPE) {
                 this->_shapePreviews.emplace_back(shapeNameFromPluginPath(pluginPath));
+                this->_shapePreviewPluginPaths.push_back(pluginPath.string());
+            }
         } catch (const DynamicLibrary::DynamicLibraryException&) {
             continue;
         }
@@ -249,9 +261,30 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
         this->_camera->switchViewMode();
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Escape) {
+        this->_selectedShapePreviewIndex = this->_shapePreviews.size();
+        this->_creationPanel.reset();
+    }
     if (event.type == RayTracer::Event::Type::MouseMoved) {
         this->_mouseX = event.mouseX;
         this->_mouseY = event.mouseY;
+    }
+    if (event.type == RayTracer::Event::Type::MouseButtonPressed && event.mouseButton == RayTracer::Event::MouseButton::Left) {
+        const double screenWidth = this->_graphic->getWidth();
+
+        this->_mouseX = event.mouseX;
+        this->_mouseY = event.mouseY;
+        for (std::size_t i = 0; i < this->_shapePreviews.size(); i++) {
+            const Rect rect = shapePreviewRectFromIndex(i, this->_shapeBarScrollOffset);
+
+            if (rect.x < 0.0 || rect.x + rect.w > screenWidth)
+                continue;
+            if (!this->isMouseOverShapePreview(rect))
+                continue;
+            this->_selectedShapePreviewIndex = i;
+            this->_creationPanel = std::make_unique<CreationPanel>(this->_shapePreviews[i]);
+            break;
+        }
     }
     if (event.type == RayTracer::Event::Type::MouseWheelScrolled && event.mouseY >= 0 && event.mouseY < SHAPE_BAR_HEIGHT)
         this->scrollShapeBar(event.wheelDelta);
@@ -259,20 +292,15 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
 
 void RayTracer::Engine::drawShapeBar()
 {
-    const double screenWidth = static_cast<double>(this->_graphic->getWidth());
+    const double screenWidth = this->_graphic->getWidth();
 
     this->_graphic->drawRectangle({0, 0, screenWidth, SHAPE_BAR_HEIGHT}, {200, 200, 200, 255});
     for (std::size_t i = 0; i < this->_shapePreviews.size(); i++) {
-        const Rect rect = {
-            SHAPE_BAR_OUTER_PADDING + (i * (SHAPE_PREVIEW_SIZE + SHAPE_BAR_OUTER_PADDING)) - this->_shapeBarScrollOffset,
-            SHAPE_BAR_OUTER_PADDING,
-            SHAPE_PREVIEW_SIZE,
-            SHAPE_PREVIEW_SIZE
-        };
+        const Rect rect = shapePreviewRectFromIndex(i, this->_shapeBarScrollOffset);
 
         if (rect.x < 0.0 || rect.x + rect.w > screenWidth)
             continue;
-        this->_shapePreviews[i].draw(*this->_graphic, rect, this->isMouseOverShapePreview(rect));
+        this->_shapePreviews[i].draw(*this->_graphic, rect, this->isMouseOverShapePreview(rect) || this->_selectedShapePreviewIndex == i);
     }
 }
 
@@ -284,7 +312,11 @@ void RayTracer::Engine::display()
         RayTracer::Event event;
 
         while (this->_graphic->pollEvent(event)) {
-            if (event.type == RayTracer::Event::Type::Closed || (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Escape)) {
+            if (event.type == RayTracer::Event::Type::Closed) {
+                this->_graphic->close();
+                break;
+            }
+            if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Escape && !this->_creationPanel) {
                 this->_graphic->close();
                 break;
             }
@@ -295,6 +327,9 @@ void RayTracer::Engine::display()
             this->start();
             this->_graphic->clear();
             this->drawShapeBar();
+            this->_graphic->drawRayTracer();
+            if (this->_creationPanel)
+                this->_creationPanel->draw(*this->_graphic);
             this->_graphic->display();
             this->_cameraMoving = false;
             clock.restart();

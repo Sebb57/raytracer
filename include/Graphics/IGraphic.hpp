@@ -26,7 +26,8 @@ struct Event {
         KeyPressed,
         KeyReleased,
         MouseWheelScrolled,
-        MouseMoved
+        MouseMoved,
+        MouseButtonPressed
     };
 
     enum class Key {
@@ -42,8 +43,16 @@ struct Event {
         V
     };
 
+    enum class MouseButton {
+        None,
+        Left,
+        Right,
+        Middle
+    };
+
     Type type = Type::None;
     Key key = Key::Unknown;
+    MouseButton mouseButton = MouseButton::None;
     double wheelDelta = 0.0;
     int mouseX = 0;
     int mouseY = 0;
@@ -65,6 +74,7 @@ class IGraphic {
         virtual void drawText(std::string textString, double x, double y, unsigned int characterSize = 20, Color color = {0, 0, 0, 255}) = 0;
         virtual double getTextWidth(std::string textString, unsigned int characterSize = 20) const = 0;
         virtual void clear() = 0;
+        virtual void drawRayTracer() = 0;
         virtual void display() = 0;
         virtual bool isOpen() const = 0;
         virtual void close() = 0;

@@ -9,6 +9,7 @@
 #ifndef ENGINE_HPP_
     #define ENGINE_HPP_
 
+#include "Graphics/CreationPanel.hpp"
 #include "Graphics/IGraphic.hpp"
 #include "Graphics/ShapePreview.hpp"
 #include "DynamicLibrary.hpp"
@@ -34,6 +35,7 @@ class Engine {
     std::vector<IShape*> _boundedShapes;
     std::vector<std::unique_ptr<ILight>> _lights;
     std::vector<ShapePreview> _shapePreviews;
+    std::vector<std::string> _shapePreviewPluginPaths;
     BVH _bvh;
     std::vector<std::size_t> _shapeTransformCounts;
     mutable std::shared_mutex _sceneMutex;
@@ -41,6 +43,8 @@ class Engine {
     double _shapeBarScrollOffset = 0;
     int _mouseX = 0;
     int _mouseY = 0;
+    std::size_t _selectedShapePreviewIndex;
+    std::unique_ptr<CreationPanel> _creationPanel;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);

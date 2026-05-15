@@ -39,6 +39,7 @@ class SFML : public AGraphic {
         virtual void drawText(std::string textString, double x, double y, unsigned int characterSize, Color color) final;
         virtual double getTextWidth(std::string textString, unsigned int characterSize) const final;
         virtual void clear() final;
+        virtual void drawRayTracer() final;
         virtual void display() final;
         virtual bool isOpen() const final;
         virtual void close() final;

@@ -26,6 +26,8 @@ class ShapePreview {
         explicit ShapePreview(const std::string& shapeName);
         ~ShapePreview() = default;
 
+        const std::string& getShapeName() const noexcept { return this->_shapeName; }
+        const std::string& getLabel() const noexcept { return this->_label; }
         void draw(IGraphic& graphic, Rect rect, bool hovered) const;
 };
 
