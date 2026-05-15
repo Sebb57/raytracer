@@ -204,7 +204,7 @@ Color Parser::setColor(const libconfig::Setting& settings)
             }
             case CUSTOM: {
                 std::string asset = "./assets/world.png";
-                settings.lookupValue("asset", asset);
+                settings.lookupValue("texture", asset);
                 material = Material::Custom(asset);
                 break;
             }
