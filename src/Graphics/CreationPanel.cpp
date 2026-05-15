@@ -24,7 +24,7 @@ void RayTracer::CreationPanel::draw(IGraphic& graphic) const
     const Rect previewRect = {panelX + 25, panelY + 55, 120, 120};
     const std::vector<std::string> fields = {
         "Position:  x  y  z",
-        "Rotation: x  y  z",
+        "Rotation:  x  y  z",
         "Scale:     x  y  z",
         "Color:     r  g  b"
     };
