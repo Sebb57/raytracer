@@ -47,6 +47,12 @@ Scene Parser::parseFile(const std::string& filename)
                 scene.shapeDefs.push_back(parseCone(cones[i]));
         }
 
+        if (primitives.exists("infinite_cones")) {
+            const libconfig::Setting& infiniteCones = primitives["infinite_cones"];
+            for (int i = 0; i < infiniteCones.getLength(); ++i)
+                scene.shapeDefs.push_back(parseInfiniteCone(infiniteCones[i]));
+        }
+
         if (primitives.exists("torus")) {
             const libconfig::Setting& torus = primitives["torus"];
             for (int i = 0; i < torus.getLength(); ++i)
@@ -60,9 +66,14 @@ Scene Parser::parseFile(const std::string& filename)
             scene.lights.push_back(parseAmbientLight(lights["ambient"]));
         }
         if (lights.exists("direct")) {
-            const libconfig::Setting& points = lights["direct"];
+            const libconfig::Setting& directs = lights["direct"];
+            for (int i = 0; i < directs.getLength(); ++i)
+                scene.lights.push_back(parseDirectLight(directs[i]));
+        }
+        if (lights.exists("point")) {
+            const libconfig::Setting& points = lights["point"];
             for (int i = 0; i < points.getLength(); ++i)
-                scene.lights.push_back(parseDirectLight(points[i]));
+                scene.lights.push_back(parsePointLight(points[i]));
         }
     }
 
@@ -117,10 +128,19 @@ ShapeDef Parser::parseCylinder(const libconfig::Setting& cylinderSettings)
     return def;
 }
 
-ShapeDef Parser::parseCone(const libconfig::Setting& coneSettings)
+ShapeDef Parser::parseInfiniteCone(const libconfig::Setting& coneSettings)
 {
     ShapeDef def;
     fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_infinite_cone.so");
+    // coneSettings.lookupValue("radius", def.params.radius);
+    // coneSettings.lookupValue("height", def.params.height);
+    return def;
+}
+
+ShapeDef Parser::parseCone(const libconfig::Setting& coneSettings)
+{
+    ShapeDef def;
+    fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_cone.so");
     // coneSettings.lookupValue("radius", def.params.radius);
     // coneSettings.lookupValue("height", def.params.height);
     return def;
@@ -233,4 +253,17 @@ std::unique_ptr<DirectLight> Parser::parseDirectLight(const libconfig::Setting& 
     lightSettings.lookupValue("radius", radius);
 
     return std::make_unique<DirectLight>(intensity, color, origin, radius);
+}
+
+std::unique_ptr<PointLight> Parser::parsePointLight(const libconfig::Setting& lightSettings)
+{
+    double intensity = 0.0;
+    lightSettings.lookupValue("intensity", intensity);
+    Color color = setColor(lightSettings);
+    Math::Point3D origin = setPosition(lightSettings);
+
+    double radius = 0.0;
+    lightSettings.lookupValue("radius", radius);
+
+    return std::make_unique<PointLight>(intensity, color, origin, radius);
 }
