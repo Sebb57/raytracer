@@ -13,7 +13,7 @@
 namespace {
 
 constexpr double PANEL_WIDTH = 290;
-constexpr double PANEL_HEIGHT = 420;
+constexpr double PANEL_HEIGHT = 460;
 
 }
 

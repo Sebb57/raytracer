@@ -262,7 +262,7 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::V)
         this->_camera->switchViewMode();
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Escape) {
-        this->_selectedShapePreviewIndex = this->_shapePreviews.size();
+        this->_selectedShapePreviewIndex = -1;
         this->_creationPanel.reset();
     }
     if (event.type == RayTracer::Event::Type::MouseMoved) {
