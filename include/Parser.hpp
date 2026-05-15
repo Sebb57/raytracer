@@ -14,6 +14,7 @@
 #include <libconfig.h++>
 
 #include "RayTracer.hpp"
+#include "RayTracer/Color.hpp"
 #include "RayTracer/ShapeParameters.hpp"
 
 namespace RayTracer {
@@ -28,7 +29,15 @@ namespace RayTracer {
         std::vector<std::unique_ptr<ILight>> lights;
     };
 
+
     class Parser {
+        std::unordered_map<std::string, RayTracer::MaterialType> _materialMap = {
+            {std::string("PLAIN"), RayTracer::MaterialType::PLAIN},
+            {std::string("MIRROR"), RayTracer::MaterialType::MIRROR},
+            {std::string("GLASS"), RayTracer::MaterialType::GLASS},
+            {std::string("CUSTOM"), RayTracer::MaterialType::CUSTOM}
+        };
+
         public:
             // CTOR && DTOR
             Parser() = default;

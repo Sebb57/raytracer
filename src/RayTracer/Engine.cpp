@@ -79,10 +79,10 @@ void RayTracer::Engine::syncBVHTransforms()
 
 RayTracer::Engine::Engine(const std::string& configPath)
 {
-    this->_graphic = std::make_unique<SFML>("Raytracer");
-
     Parser parser;
     Scene scene = parser.parseFile(configPath);
+
+    this->_graphic = std::make_unique<SFML>("Raytracer");
 
     this->_camera = std::move(scene.camera);
 

@@ -64,8 +64,8 @@ int main(const int ac, const char *av[])
         return FAILURE;
     }
 
-    RayTracer::Engine engine(config_file);
     try {
+        RayTracer::Engine engine(config_file);
         auto start = std::chrono::high_resolution_clock::now();
         engine.start();
         auto end = std::chrono::high_resolution_clock::now();
