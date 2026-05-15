@@ -90,7 +90,6 @@ std::unique_ptr<Camera> Parser::parseCamera(const libconfig::Setting& cameraSett
             aspectRatio = width / height;
     }
 
-    // std::cout << "Creating camera with: " << origin.x << ", " << origin.y << ", " << origin.z << std::endl;
     return std::make_unique<Camera>(origin, rotation, fov, aspectRatio);
 }
 
@@ -203,14 +202,14 @@ void Parser::fillShapeParameters(const libconfig::Setting& settings, ShapeDef& d
     def.path = path;
     def.params.origin = setPosition(settings);
 
-    if (settings.exists("axis_x"))
-        def.params.direction = setVector(settings["axis_x"], 1.0, 0.0, 0.0);
+    if (settings.exists("direction"))
+        def.params.direction = setVector(settings["direction"], 1.0, 0.0, 0.0);
 
-    if (settings.exists("axis_y"))
-        def.params.normal = setVector(settings["axis_y"], 0.0, 1.0, 0.0);
+    if (settings.exists("normal"))
+        def.params.normal = setVector(settings["normal"], 0.0, 1.0, 0.0);
 
-    if (settings.exists("axis_z"))
-        def.params.scale = setVector(settings["axis_z"], 1.0, 1.0, 1.0);
+    if (settings.exists("scale"))
+        def.params.scale = setVector(settings["scale"], 1.0, 1.0, 1.0);
 
     def.params.color = setColor(settings);
 }

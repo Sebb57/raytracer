@@ -43,7 +43,7 @@ class Engine {
     void syncBVHTransforms();
 
     public:
-        Engine();
+        Engine(const std::string& configPath = "config.config");
         ~Engine() = default;
 
         void start();
