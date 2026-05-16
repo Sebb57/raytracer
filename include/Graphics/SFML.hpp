@@ -29,6 +29,8 @@ class SFML : public AGraphic {
     std::unique_ptr<sf::Image> _renderImage;
     std::unordered_map<std::string, std::unique_ptr<sf::Texture>> _loadedTextures;
 
+    void refreshRenderImage();
+
     public:
         SFML(std::string title);
         ~SFML() = default;
@@ -48,6 +50,9 @@ class SFML : public AGraphic {
 
         virtual unsigned int getWidth() const final;
         virtual unsigned int getHeight() const final;
+        virtual unsigned int getRenderWidth() const final;
+        virtual unsigned int getRenderHeight() const final;
+        virtual void setRenderRightPadding(unsigned int padding) final;
 };
 
 }

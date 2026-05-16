@@ -21,6 +21,7 @@ namespace {
 constexpr double PANEL_WIDTH = 290;
 constexpr double PANEL_HEIGHT = 460;
 constexpr double PANEL_Y = SHAPE_BAR_HEIGHT + 20;
+constexpr double PANEL_RIGHT_MARGIN = 20;
 
 double getFieldY(const size_t i)
 {
@@ -30,7 +31,7 @@ double getFieldY(const size_t i)
 
 }
 
-RayTracer::CreationPanel::CreationPanel(ShapePreview& shapePreview) : _shapePreview(shapePreview)
+RayTracer::CreationPanel::CreationPanel(ShapePreview& shapePreview, double anchorX) : _shapePreview(shapePreview), _anchorX(anchorX)
 {
     this->_fieldsInput.fill("0, 0, 0");
 }
@@ -94,7 +95,7 @@ bool RayTracer::CreationPanel::handleText(char c)
 
 void RayTracer::CreationPanel::draw(IGraphic& graphic)
 {
-    this->_panelX = graphic.getWidth() - PANEL_WIDTH - 20;
+    this->_panelX = this->_anchorX - PANEL_WIDTH - PANEL_RIGHT_MARGIN;
     const Rect previewRect = {this->_panelX + 25, PANEL_Y + 55, 120, 120};
     
     graphic.drawRectangle({this->_panelX, PANEL_Y, PANEL_WIDTH, PANEL_HEIGHT}, {238, 242, 247, 255});

@@ -90,6 +90,9 @@ class IGraphic {
 
         virtual unsigned int getWidth() const = 0;
         virtual unsigned int getHeight() const = 0;
+        virtual unsigned int getRenderWidth() const = 0;
+        virtual unsigned int getRenderHeight() const = 0;
+        virtual void setRenderRightPadding(unsigned int padding) = 0;
 };
 
 class GraphicException : public std::exception {

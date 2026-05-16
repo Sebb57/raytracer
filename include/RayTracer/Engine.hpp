@@ -54,6 +54,7 @@ class Engine {
     void scrollShapeBar(double delta);
     bool isMouseOverShapePreview(Rect rect) const;
     void drawShapeBar();
+    void drawSceneShapesBar();
 
     public:
         Engine();

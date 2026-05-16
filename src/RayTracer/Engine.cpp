@@ -28,6 +28,7 @@ const std::filesystem::path PLUGINS_DIR = "plugins";
 constexpr double SHAPE_BAR_OUTER_PADDING = 5;
 constexpr double SHAPE_PREVIEW_SIZE = 90;
 constexpr double SHAPE_BAR_SCROLL_STEP = 30;
+constexpr double SCENE_SHAPES_BAR_WIDTH = 170;
 
 std::string shapeNameFromPluginPath(const std::filesystem::path& pluginPath)
 {
@@ -151,6 +152,7 @@ void RayTracer::Engine::loadShapePreviews()
 RayTracer::Engine::Engine()
 {
     this->_graphic = std::make_unique<SFML>("Raytracer");
+    this->_graphic->setRenderRightPadding(SCENE_SHAPES_BAR_WIDTH);
     this->loadShapePreviews();
 
     Parser parser;
@@ -169,8 +171,8 @@ void RayTracer::Engine::start()
 {
     this->syncBVHTransforms();
 
-    int width = this->_graphic->getWidth();
-    int height = this->_graphic->getHeight();
+    int width = this->_graphic->getRenderWidth();
+    int height = this->_graphic->getRenderHeight();
 
     if (width == 0 || height == 0)
         return;
@@ -277,7 +279,7 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
             if (!this->isMouseOverShapePreview(rect))
                 continue;
             this->_selectedShapePreviewIndex = i;
-            this->_creationPanel = std::make_unique<CreationPanel>(this->_shapePreviews[i]);
+            this->_creationPanel = std::make_unique<CreationPanel>(this->_shapePreviews[i], this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH);
             break;
         }
         if (this->_creationPanel && this->_creationPanel->handleClick(this->_mouseX, this->_mouseY, *this))
@@ -299,6 +301,14 @@ void RayTracer::Engine::drawShapeBar()
             continue;
         this->_shapePreviews[i].draw(*this->_graphic, rect, this->isMouseOverShapePreview(rect) || this->_selectedShapePreviewIndex == i);
     }
+}
+
+void RayTracer::Engine::drawSceneShapesBar()
+{
+    this->_graphic->drawRectangle(
+        {this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH, SHAPE_BAR_HEIGHT, SCENE_SHAPES_BAR_WIDTH, this->_graphic->getHeight() - SHAPE_BAR_HEIGHT},
+        {200, 200, 200, 255}
+    );
 }
 
 void RayTracer::Engine::display()
@@ -326,6 +336,7 @@ void RayTracer::Engine::display()
             this->_graphic->clear();
             this->drawShapeBar();
             this->_graphic->drawRayTracer();
+            this->drawSceneShapesBar();
             if (this->_creationPanel)
                 this->_creationPanel->draw(*this->_graphic);
             this->_graphic->display();

@@ -68,6 +68,17 @@ sf::Color convertColor(RayTracer::Color color)
 
 }
 
+void RayTracer::SFML::refreshRenderImage()
+{
+    sf::Vector2u windowSize = this->_window->getSize();
+
+    this->_renderImage->create(
+        windowSize.x > this->_renderRightPadding ? windowSize.x - this->_renderRightPadding : 0,
+        windowSize.y > this->_shapeBarSize ? windowSize.y - this->_shapeBarSize : 0,
+        sf::Color::Black
+    );
+}
+
 RayTracer::SFML::SFML(std::string title)
 {
     this->_window = std::make_unique<sf::RenderWindow>(sf::VideoMode(800, 800), title);
@@ -75,9 +86,8 @@ RayTracer::SFML::SFML(std::string title)
     this->_font = std::make_unique<sf::Font>();
     this->_text = std::make_unique<sf::Text>();
 
-    sf::Vector2u windowSize = this->_window->getSize();
     this->_renderImage = std::make_unique<sf::Image>();
-    this->_renderImage->create(windowSize.x, windowSize.y - this->_shapeBarSize, sf::Color::Black);
+    this->refreshRenderImage();
 
     if (!this->_font->loadFromFile(FONT_PATH))
         throw FontLoadFailed();
@@ -257,4 +267,20 @@ unsigned int RayTracer::SFML::getWidth() const
 unsigned int RayTracer::SFML::getHeight() const
 {
     return this->_window->getSize().y;
+}
+
+unsigned int RayTracer::SFML::getRenderWidth() const
+{
+    return this->_renderImage->getSize().x;
+}
+
+unsigned int RayTracer::SFML::getRenderHeight() const
+{
+    return this->_renderImage->getSize().y;
+}
+
+void RayTracer::SFML::setRenderRightPadding(unsigned int padding)
+{
+    this->_renderRightPadding = padding;
+    this->refreshRenderImage();
 }

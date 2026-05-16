@@ -20,6 +20,7 @@ class Engine;
 
 class CreationPanel {
     ShapePreview& _shapePreview;
+    double _anchorX;
     std::size_t _selectedTextBox = -1;
     double _panelX;
     std::array<std::string, 4> _fieldsInput;
@@ -32,7 +33,7 @@ class CreationPanel {
     };
 
     public:
-        explicit CreationPanel(ShapePreview& shapePreview);
+        CreationPanel(ShapePreview& shapePreview, double anchorX);
         bool handleClick(double mouseX, double mouseY, Engine& engine);
         bool handleText(char c);
         void draw(IGraphic& graphic);
