@@ -16,6 +16,8 @@
     #define INV_RENDER_TILE_SIZE 1 / RENDER_TILE_SIZE
     #define LIGHTSAMPLES 50
 
+    #define SHAPE_BAR_HEIGHT 100.
+
 enum DynamicLibraryType {
     TYPE_SHAPE = 0
 };
