@@ -10,13 +10,36 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <filesystem>
 
 using namespace RayTracer;
+
+namespace {
+
+std::vector<std::string> getPluginShapeNames()
+{
+    const std::string path = "./plugins";
+    std::vector<std::string> files;
+    std::string currentName;
+
+    for (const auto& entry : std::filesystem::directory_iterator(path)) {
+        if (entry.is_regular_file()) {
+            currentName = entry.path().filename().string();
+            currentName.resize(currentName.length() - 3);
+            currentName.erase(0, 19);
+            files.push_back(currentName);
+        }
+    }
+    return files;
+}
+
+}
 
 Scene Parser::parseFile(const std::string& filename)
 {
     Scene scene;
     this->_config.readFile(filename.c_str());
+    static const std::vector<std::string> files = getPluginShapeNames();
 
     if (this->_config.exists("camera")) {
         scene.camera = parseCamera(this->_config.lookup("camera"));
@@ -25,46 +48,14 @@ Scene Parser::parseFile(const std::string& filename)
     if (this->_config.exists("primitives")){
         const libconfig::Setting& primitives = this->_config.lookup("primitives");
 
-        if (primitives.exists("spheres")) {
-            const libconfig::Setting& spheres = primitives["spheres"];
-            for (int i = 0; i < spheres.getLength(); ++i)
-                scene.shapeDefs.push_back(parseSphere(spheres[i]));
-        }
-
-        if (primitives.exists("planes")) {
-            const libconfig::Setting& planes = primitives["planes"];
-            for (int i = 0; i < planes.getLength(); ++i)
-                scene.shapeDefs.push_back(parsePlane(planes[i]));
-        }
-
-        if (primitives.exists("cylinders")) {
-            const libconfig::Setting& cylinders = primitives["cylinders"];
-            for (int i = 0; i < cylinders.getLength(); ++i)
-                scene.shapeDefs.push_back(parseCylinder(cylinders[i]));
-        }
-
-        if (primitives.exists("infinite_cylinders")) {
-            const libconfig::Setting& infinite_cylinders = primitives["infinite_cylinders"];
-            for (int i = 0; i < infinite_cylinders.getLength(); ++i)
-                scene.shapeDefs.push_back(parseInfiniteCylinder(infinite_cylinders[i]));
-        }
-
-        if (primitives.exists("cones")) {
-            const libconfig::Setting& cones = primitives["cones"];
-            for (int i = 0; i < cones.getLength(); ++i)
-                scene.shapeDefs.push_back(parseCone(cones[i]));
-        }
-
-        if (primitives.exists("infinite_cones")) {
-            const libconfig::Setting& infiniteCones = primitives["infinite_cones"];
-            for (int i = 0; i < infiniteCones.getLength(); ++i)
-                scene.shapeDefs.push_back(parseInfiniteCone(infiniteCones[i]));
-        }
-
-        if (primitives.exists("torus")) {
-            const libconfig::Setting& torus = primitives["torus"];
-            for (int i = 0; i < torus.getLength(); ++i)
-                scene.shapeDefs.push_back(parseTorus(torus[i]));
+        for (auto& str : files) {
+            std::cout << str << std::endl;
+            
+            if (primitives.exists(str + "s")) {
+                const libconfig::Setting& shape = primitives[str + "s"];
+                for (int i = 0; i < shape.getLength(); ++i)
+                    scene.shapeDefs.push_back(parseShape(shape[i], str));
+            }
         }
     }
 
@@ -112,52 +103,11 @@ std::unique_ptr<Camera> Parser::parseCamera(const libconfig::Setting& cameraSett
     return std::make_unique<Camera>(origin, rotation, fov, aspectRatio);
 }
 
-ShapeDef Parser::parseSphere(const libconfig::Setting& sphereSettings)
+ShapeDef Parser::parseShape(const libconfig::Setting& sphereSettings, std::string shapeName)
 {
+    std::string pluginName = "plugins/libraytracer_shape_" + shapeName + ".so";
     ShapeDef def;
-    fillShapeParameters(sphereSettings, def, "plugins/libraytracer_shape_sphere.so");
-    return def;
-}
-
-ShapeDef Parser::parsePlane(const libconfig::Setting& planeSettings)
-{
-    ShapeDef def;
-    fillShapeParameters(planeSettings, def, "plugins/libraytracer_shape_plane.so");
-    return def;
-}
-
-ShapeDef Parser::parseInfiniteCylinder(const libconfig::Setting& cylinderSettings)
-{
-    ShapeDef def;
-    fillShapeParameters(cylinderSettings, def, "plugins/libraytracer_shape_infinite_cylinder.so");
-    return def;
-}
-
-ShapeDef Parser::parseCylinder(const libconfig::Setting& cylinderSettings)
-{
-    ShapeDef def;
-    fillShapeParameters(cylinderSettings, def, "plugins/libraytracer_shape_cylinder.so");
-    return def;
-}
-
-ShapeDef Parser::parseInfiniteCone(const libconfig::Setting& coneSettings)
-{
-    ShapeDef def;
-    fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_infinite_cone.so");
-    return def;
-}
-
-ShapeDef Parser::parseCone(const libconfig::Setting& coneSettings)
-{
-    ShapeDef def;
-    fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_cone.so");
-    return def;
-}
-
-ShapeDef Parser::parseTorus(const libconfig::Setting& torusSettings)
-{
-    ShapeDef def;
-    fillShapeParameters(torusSettings, def, "plugins/libraytracer_shape_torus.so");
+    fillShapeParameters(sphereSettings, def, pluginName);
     return def;
 }
 

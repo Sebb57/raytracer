@@ -53,13 +53,7 @@ namespace RayTracer {
             std::unique_ptr<Camera> parseCamera(const libconfig::Setting& cameraSettings);
 
             // Shapes parser
-            ShapeDef parseSphere(const libconfig::Setting& sphereSettings);
-            ShapeDef parsePlane(const libconfig::Setting& planeSettings);
-            ShapeDef parseInfiniteCylinder(const libconfig::Setting& cylinderSettings);
-            ShapeDef parseCylinder(const libconfig::Setting& cylinderSettings);
-            ShapeDef parseInfiniteCone(const libconfig::Setting& coneSettings);
-            ShapeDef parseCone(const libconfig::Setting& coneSettings);
-            ShapeDef parseTorus(const libconfig::Setting& torusSettings);
+            ShapeDef parseShape(const libconfig::Setting& sphereSettings, std::string shapeName);
 
             // Lights parser
             std::unique_ptr<DirectLight> parseDirectLight(const libconfig::Setting& lightSettings);
