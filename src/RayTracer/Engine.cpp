@@ -16,7 +16,6 @@
 #include "Utils.hpp"
 #include <algorithm>
 #include <atomic>
-#include <cctype>
 #include <filesystem>
 #include <iostream>
 #include <shared_mutex>
@@ -155,7 +154,7 @@ void RayTracer::Engine::deleteSelectedSceneShape()
     const double visibleHeight = this->_graphic->getHeight() - SHAPE_BAR_HEIGHT;
     const double maxOffset = std::max(0.0, sceneShapesBarContentHeight(this->_sceneShapeLabels.size()) - visibleHeight);
 
-    this->_sceneShapesBarScrollOffset = std::clamp(this->_sceneShapesBarScrollOffset, 0.0, maxOffset);
+    this->_sceneShapesBarScrollOffset = std::clamp(this->_sceneShapesBarScrollOffset, 0., maxOffset);
     this->rebuildBVH();
 }
 
@@ -322,10 +321,8 @@ bool RayTracer::Engine::isMouseOverShapePreview(Rect rect) const
 
 bool RayTracer::Engine::isMouseOverSceneShapesBar() const
 {
-    return this->_mouseX >= this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH
-        && this->_mouseX <= static_cast<int>(this->_graphic->getWidth())
-        && this->_mouseY >= SHAPE_BAR_HEIGHT
-        && this->_mouseY <= static_cast<int>(this->_graphic->getHeight());
+    return this->_mouseX >= this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH && this->_mouseX <= static_cast<int>(this->_graphic->getWidth())
+        && this->_mouseY >= SHAPE_BAR_HEIGHT && this->_mouseY <= static_cast<int>(this->_graphic->getHeight());
 }
 
 void RayTracer::Engine::handleEvent(RayTracer::Event &event)
@@ -334,9 +331,8 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event)
         if (event.keyChar == 27) { // 27 = Escape but too lazy to add a constexpr
             this->_selectedShapePreviewIndex = -1;
             this->_creationPanel.reset();
-        } else {
+        } else
             this->_creationPanel->handleText(event.keyChar);
-        }
     }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P) {
         std::string time = RayTracer::Utils::getTime();
