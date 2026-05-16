@@ -26,7 +26,9 @@ set(RAYTRACER_COMMON_SOURCES
     src/RayTracer/Engine.cpp
     src/RayTracer/Camera.cpp
     src/DynamicLibrary.cpp
+    src/Graphics/CreationPanel.cpp
     src/Graphics/SFML.cpp
+    src/Graphics/ShapePreview.cpp
     src/Math/Vector3D.cpp
     src/Math/Point3D.cpp
     src/RayTracer/Color.cpp
