@@ -66,6 +66,12 @@ Scene Parser::parseFile(const std::string& filename)
             for (int i = 0; i < torus.getLength(); ++i)
                 scene.shapeDefs.push_back(parseTorus(torus[i]));
         }
+
+        if (primitives.exists("tanglecube")) {
+            const libconfig::Setting& tanglecube = primitives["tanglecube"];
+            for (int i = 0; i < tanglecube.getLength(); ++i)
+                scene.shapeDefs.push_back(parseTangleCube(tanglecube[i]));
+        }       
     }
 
     if (this->_config.exists("lights")){
@@ -158,6 +164,13 @@ ShapeDef Parser::parseTorus(const libconfig::Setting& torusSettings)
 {
     ShapeDef def;
     fillShapeParameters(torusSettings, def, "plugins/libraytracer_shape_torus.so");
+    return def;
+}
+
+ShapeDef Parser::parseTangleCube(const libconfig::Setting& tangleCubeSettings)
+{
+    ShapeDef def;
+    fillShapeParameters(tangleCubeSettings, def, "plugins/libraytracer_shape_tanglecube.so");
     return def;
 }
 

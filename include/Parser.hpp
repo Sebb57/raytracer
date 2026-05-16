@@ -60,6 +60,7 @@ namespace RayTracer {
             ShapeDef parseInfiniteCone(const libconfig::Setting& coneSettings);
             ShapeDef parseCone(const libconfig::Setting& coneSettings);
             ShapeDef parseTorus(const libconfig::Setting& torusSettings);
+            ShapeDef parseTangleCube(const libconfig::Setting& TangleCubeSetting);
 
             // Lights parser
             std::unique_ptr<DirectLight> parseDirectLight(const libconfig::Setting& lightSettings);
