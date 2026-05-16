@@ -20,6 +20,7 @@
 #include "RayTracer/ShapeParameters.hpp"
 #include <memory>
 #include <shared_mutex>
+#include <string>
 #include <vector>
 
 namespace RayTracer {
@@ -31,6 +32,7 @@ class Engine {
     std::unique_ptr<Camera> _camera;
     std::vector<std::unique_ptr<DynamicLibrary>> _shapeLibraries;
     std::vector<std::unique_ptr<IShape>> _shapes;
+    std::vector<std::string> _sceneShapeLabels;
     std::vector<IShape*> _infiniteShapes;
     std::vector<IShape*> _boundedShapes;
     std::vector<std::unique_ptr<ILight>> _lights;
@@ -48,6 +50,7 @@ class Engine {
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
+    std::string buildSceneShapeLabel(const std::string& path) const;
     void rebuildBVH();
     void syncBVHTransforms();
     void loadShapePreviews();

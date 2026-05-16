@@ -39,6 +39,23 @@ std::string shapeNameFromPluginPath(const std::filesystem::path& pluginPath)
     return pluginName;
 }
 
+std::string buildShapeLabel(const std::string& shapeName)
+{
+    if (shapeName.empty())
+        return shapeName;
+
+    std::string label = shapeName;
+    bool capitalizeNext = true;
+
+    std::replace(label.begin(), label.end(), '_', ' ');
+    for (char& character : label) {
+        if (capitalizeNext && character != ' ')
+            character = static_cast<char>(std::toupper(static_cast<unsigned char>(character)));
+        capitalizeNext = (character == ' ');
+    }
+    return label;
+}
+
 }
 
 double shapeBarContentWidth(std::size_t shapeCount)
@@ -85,6 +102,20 @@ std::unique_ptr<RayTracer::IShape> RayTracer::Engine::instantiateShape(const std
 void RayTracer::Engine::addShape(const std::string& path, const ShapeParameters& parameters)
 {
     this->_shapes.push_back(std::move(this->instantiateShape(path, parameters)));
+    this->_sceneShapeLabels.push_back(this->buildSceneShapeLabel(path));
+}
+
+std::string RayTracer::Engine::buildSceneShapeLabel(const std::string& path) const
+{
+    const std::string baseLabel = buildShapeLabel(shapeNameFromPluginPath(path));
+    std::size_t duplicateCount = 0;
+
+    for (const auto& label : this->_sceneShapeLabels)
+        if (label == baseLabel || label.starts_with(baseLabel + " ("))
+            duplicateCount++;
+    if (duplicateCount == 0)
+        return baseLabel;
+    return baseLabel + " (" + std::to_string(duplicateCount) + ")";
 }
 
 void RayTracer::Engine::rebuildBVH()
@@ -161,7 +192,7 @@ RayTracer::Engine::Engine()
     this->_camera = std::move(scene.camera);
 
     for (const auto& shapeDef : scene.shapeDefs)
-        this->_shapes.push_back(this->instantiateShape(shapeDef.path, shapeDef.params));
+        this->addShape(shapeDef.path, shapeDef.params);
 
     this->_lights = std::move(scene.lights);
     this->rebuildBVH();
@@ -309,6 +340,8 @@ void RayTracer::Engine::drawSceneShapesBar()
         {this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH, SHAPE_BAR_HEIGHT, SCENE_SHAPES_BAR_WIDTH, this->_graphic->getHeight() - SHAPE_BAR_HEIGHT},
         {200, 200, 200, 255}
     );
+    for (std::size_t i = 0; i < this->_sceneShapeLabels.size(); i++)
+        this->_graphic->drawText(this->_sceneShapeLabels[i], this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH + 10, SHAPE_BAR_HEIGHT + 10 + (i * 24), 14, {0, 0, 0, 255});
 }
 
 void RayTracer::Engine::display()
