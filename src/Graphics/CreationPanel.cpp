@@ -86,7 +86,7 @@ bool RayTracer::CreationPanel::handleText(char c)
     if (this->_selectedTextBox >= this->_fieldsInput.size())
         return false;
 
-    if ((c >= '0' && c <= '9') || c == ',' || c == ' ' || c == '-')
+    if ((c >= '0' && c <= '9') || c == ',' || c == ' ' || c == '-' || c == '.')
         this->_fieldsInput[this->_selectedTextBox] += c;
     if (c == '\b' && !this->_fieldsInput[this->_selectedTextBox].empty())
         this->_fieldsInput[this->_selectedTextBox].pop_back();

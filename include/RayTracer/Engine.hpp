@@ -43,6 +43,7 @@ class Engine {
     mutable std::shared_mutex _sceneMutex;
     bool _cameraMoving = false;
     double _shapeBarScrollOffset = 0;
+    double _sceneShapesBarScrollOffset = 0;
     int _mouseX = 0;
     int _mouseY = 0;
     std::size_t _selectedShapePreviewIndex = -1;
@@ -55,7 +56,9 @@ class Engine {
     void syncBVHTransforms();
     void loadShapePreviews();
     void scrollShapeBar(double delta);
+    void scrollSceneShapesBar(double delta);
     bool isMouseOverShapePreview(Rect rect) const;
+    bool isMouseOverSceneShapesBar() const;
     void drawShapeBar();
     void drawSceneShapesBar();
 

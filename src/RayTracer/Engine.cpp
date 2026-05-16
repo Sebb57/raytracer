@@ -29,6 +29,10 @@ constexpr double SHAPE_BAR_OUTER_PADDING = 5;
 constexpr double SHAPE_PREVIEW_SIZE = 90;
 constexpr double SHAPE_BAR_SCROLL_STEP = 30;
 constexpr double SCENE_SHAPES_BAR_WIDTH = 170;
+constexpr double SCENE_SHAPES_BAR_SCROLL_STEP = 24;
+constexpr double SCENE_SHAPES_BAR_TEXT_OFFSET_X = 10;
+constexpr double SCENE_SHAPES_BAR_TEXT_OFFSET_Y = 10;
+constexpr double SCENE_SHAPES_BAR_ENTRY_HEIGHT = 24;
 
 std::string shapeNameFromPluginPath(const std::filesystem::path& pluginPath)
 {
@@ -72,6 +76,23 @@ RayTracer::Rect shapePreviewRectFromIndex(std::size_t index, double scrollOffset
         SHAPE_BAR_OUTER_PADDING,
         SHAPE_PREVIEW_SIZE,
         SHAPE_PREVIEW_SIZE
+    };
+}
+
+double sceneShapesBarContentHeight(std::size_t shapeCount)
+{
+    if (shapeCount == 0)
+        return 0;
+    return SCENE_SHAPES_BAR_TEXT_OFFSET_Y + (shapeCount * SCENE_SHAPES_BAR_ENTRY_HEIGHT);
+}
+
+RayTracer::Rect sceneShapeLabelRectFromIndex(unsigned int screenWidth, std::size_t index, double scrollOffset)
+{
+    return {
+        screenWidth - SCENE_SHAPES_BAR_WIDTH + SCENE_SHAPES_BAR_TEXT_OFFSET_X,
+        SHAPE_BAR_HEIGHT + SCENE_SHAPES_BAR_TEXT_OFFSET_Y + (index * SCENE_SHAPES_BAR_ENTRY_HEIGHT) - scrollOffset,
+        SCENE_SHAPES_BAR_WIDTH - (SCENE_SHAPES_BAR_TEXT_OFFSET_X * 2),
+        SCENE_SHAPES_BAR_ENTRY_HEIGHT
     };
 }
 
@@ -264,10 +285,25 @@ void RayTracer::Engine::scrollShapeBar(double delta)
     this->_shapeBarScrollOffset = std::clamp(this->_shapeBarScrollOffset, 0.0, maxOffset);
 }
 
+void RayTracer::Engine::scrollSceneShapesBar(double delta)
+{
+    const double visibleHeight = this->_graphic->getHeight() - SHAPE_BAR_HEIGHT;
+    const double maxOffset = std::max(0.0, sceneShapesBarContentHeight(this->_sceneShapeLabels.size()) - visibleHeight);
+
+    this->_sceneShapesBarScrollOffset -= delta * SCENE_SHAPES_BAR_SCROLL_STEP;
+    this->_sceneShapesBarScrollOffset = std::clamp(this->_sceneShapesBarScrollOffset, 0.0, maxOffset);
+}
+
 bool RayTracer::Engine::isMouseOverShapePreview(Rect rect) const
 {
     return this->_mouseX >= rect.x && this->_mouseX <= rect.x + rect.w
         && this->_mouseY >= rect.y && this->_mouseY <= rect.y + rect.h;
+}
+
+bool RayTracer::Engine::isMouseOverSceneShapesBar() const
+{
+    return this->_mouseX >= this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH && this->_mouseX <= static_cast<int>(this->_graphic->getWidth())
+        && this->_mouseY >= SHAPE_BAR_HEIGHT && this->_mouseY <= static_cast<int>(this->_graphic->getHeight());
 }
 
 void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
@@ -316,8 +352,14 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
         if (this->_creationPanel && this->_creationPanel->handleClick(this->_mouseX, this->_mouseY, *this))
             return;
     }
-    if (event.type == RayTracer::Event::Type::MouseWheelScrolled && event.mouseY >= 0 && event.mouseY < SHAPE_BAR_HEIGHT)
-        this->scrollShapeBar(event.wheelDelta);
+    if (event.type == RayTracer::Event::Type::MouseWheelScrolled) {
+        this->_mouseX = event.mouseX;
+        this->_mouseY = event.mouseY;
+        if (event.mouseY >= 0 && event.mouseY < SHAPE_BAR_HEIGHT)
+            this->scrollShapeBar(event.wheelDelta);
+        else if (this->isMouseOverSceneShapesBar())
+            this->scrollSceneShapesBar(event.wheelDelta);
+    }
 }
 
 void RayTracer::Engine::drawShapeBar()
@@ -336,12 +378,21 @@ void RayTracer::Engine::drawShapeBar()
 
 void RayTracer::Engine::drawSceneShapesBar()
 {
+    const double barTop = SHAPE_BAR_HEIGHT;
+    const double barHeight = this->_graphic->getHeight() - SHAPE_BAR_HEIGHT;
+    const unsigned int screenWidth = this->_graphic->getWidth();
+
     this->_graphic->drawRectangle(
-        {this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH, SHAPE_BAR_HEIGHT, SCENE_SHAPES_BAR_WIDTH, this->_graphic->getHeight() - SHAPE_BAR_HEIGHT},
+        {screenWidth - SCENE_SHAPES_BAR_WIDTH, barTop, SCENE_SHAPES_BAR_WIDTH, barHeight},
         {200, 200, 200, 255}
     );
-    for (std::size_t i = 0; i < this->_sceneShapeLabels.size(); i++)
-        this->_graphic->drawText(this->_sceneShapeLabels[i], this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH + 10, SHAPE_BAR_HEIGHT + 10 + (i * 24), 14, {0, 0, 0, 255});
+    for (std::size_t i = 0; i < this->_sceneShapeLabels.size(); i++) {
+        const Rect rect = sceneShapeLabelRectFromIndex(screenWidth, i, this->_sceneShapesBarScrollOffset);
+
+        if (rect.y + rect.h < barTop || rect.y > barTop + barHeight)
+            continue;
+        this->_graphic->drawText(this->_sceneShapeLabels[i], rect.x, rect.y, 14, {0, 0, 0, 255});
+    }
 }
 
 void RayTracer::Engine::display()
