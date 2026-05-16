@@ -21,12 +21,51 @@
 #include "RayTracer/Engine.hpp"
 #include <exception>
 #include <iostream>
+#include <fstream>
+#include <string>
 
-int main(void)
+static void print_help(const char *program_name)
 {
+    std::cout << "USAGE: " << program_name << " <config_file>" << std::endl;
+    std::cout << "       " << program_name << " -h | --help" << std::endl;
+    std::cout << std::endl;
+    std::cout << "DESCRIPTION:" << std::endl;
+    std::cout << "  Renders a 3D scene using raytracing" << std::endl;
+    std::cout << std::endl;
+    std::cout << "ARGUMENTS:" << std::endl;
+    std::cout << "  config_file    Path to the configuration file" << std::endl;
+    std::cout << std::endl;
+    std::cout << "OPTIONS:" << std::endl;
+    std::cout << "  -h, --help     Display this help message and exit" << std::endl;
+}
 
-    RayTracer::Engine engine;
+static bool is_file_readable(const std::string& filepath)
+{
+    std::ifstream file(filepath);
+    return file.good();
+}
+
+int main(const int ac, const char *av[])
+{
+    if (ac == 2 && (std::string(av[1]) == "-h" || std::string(av[1]) == "--help")) {
+        print_help(av[0]);
+        return SUCCESS;
+    }
+
+    if (ac != 2) {
+        std::cerr << "Error: Invalid number of arguments\n" << std::endl;
+        print_help(av[0]);
+        return FAILURE;
+    }
+
+    std::string config_file = av[1];
+    if (!is_file_readable(config_file)) {
+        std::cerr << "Error: Cannot open config file '" << config_file << "'" << std::endl;
+        return FAILURE;
+    }
+
     try {
+        RayTracer::Engine engine(config_file);
         auto start = std::chrono::high_resolution_clock::now();
         engine.start();
         auto end = std::chrono::high_resolution_clock::now();

@@ -14,6 +14,7 @@
 #include <libconfig.h++>
 
 #include "RayTracer.hpp"
+#include "RayTracer/Color.hpp"
 #include "RayTracer/ShapeParameters.hpp"
 
 namespace RayTracer {
@@ -28,7 +29,15 @@ namespace RayTracer {
         std::vector<std::unique_ptr<ILight>> lights;
     };
 
+
     class Parser {
+        std::unordered_map<std::string, RayTracer::MaterialType> _materialMap = {
+            {std::string("PLAIN"), RayTracer::MaterialType::PLAIN},
+            {std::string("MIRROR"), RayTracer::MaterialType::MIRROR},
+            {std::string("GLASS"), RayTracer::MaterialType::GLASS},
+            {std::string("CUSTOM"), RayTracer::MaterialType::CUSTOM}
+        };
+
         public:
             // CTOR && DTOR
             Parser() = default;
@@ -46,12 +55,15 @@ namespace RayTracer {
             // Shapes parser
             ShapeDef parseSphere(const libconfig::Setting& sphereSettings);
             ShapeDef parsePlane(const libconfig::Setting& planeSettings);
+            ShapeDef parseInfiniteCylinder(const libconfig::Setting& cylinderSettings);
             ShapeDef parseCylinder(const libconfig::Setting& cylinderSettings);
+            ShapeDef parseInfiniteCone(const libconfig::Setting& coneSettings);
             ShapeDef parseCone(const libconfig::Setting& coneSettings);
             ShapeDef parseTorus(const libconfig::Setting& torusSettings);
 
             // Lights parser
             std::unique_ptr<DirectLight> parseDirectLight(const libconfig::Setting& lightSettings);
+            std::unique_ptr<PointLight> parsePointLight(const libconfig::Setting& lightSettings);
             std::unique_ptr<AmbientLight> parseAmbientLight(const libconfig::Setting& lightSettings);
 
             // Secondary functions

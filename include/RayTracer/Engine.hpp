@@ -65,7 +65,7 @@ class Engine {
     void drawSceneShapesBar();
 
     public:
-        Engine();
+        Engine(const std::string& configPath);
         ~Engine() = default;
 
         void start();

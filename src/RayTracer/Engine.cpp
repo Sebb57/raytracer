@@ -13,9 +13,12 @@
 #include "RayTracer/Engine.hpp"
 #include "RayTracer/Lights.hpp"
 #include "RayTracer/ThreadPool.hpp"
+#include "Utils.hpp"
 #include <algorithm>
 #include <atomic>
+#include <cctype>
 #include <filesystem>
+#include <iostream>
 #include <shared_mutex>
 #include <stdexcept>
 #include <string_view>
@@ -146,14 +149,13 @@ void RayTracer::Engine::deleteSelectedSceneShape()
 
     this->_shapes.erase(this->_shapes.begin() + this->_selectedSceneShapeIndex);
     this->_sceneShapeLabels.erase(this->_sceneShapeLabels.begin() + this->_selectedSceneShapeIndex);
-
     if (this->_selectedSceneShapeIndex >= this->_shapes.size())
         this->_selectedSceneShapeIndex = this->_shapes.empty() ? -1 : this->_shapes.size() - 1;
 
     const double visibleHeight = this->_graphic->getHeight() - SHAPE_BAR_HEIGHT;
     const double maxOffset = std::max(0.0, sceneShapesBarContentHeight(this->_sceneShapeLabels.size()) - visibleHeight);
 
-    this->_sceneShapesBarScrollOffset = std::clamp(this->_sceneShapesBarScrollOffset, 0., maxOffset);
+    this->_sceneShapesBarScrollOffset = std::clamp(this->_sceneShapesBarScrollOffset, 0.0, maxOffset);
     this->rebuildBVH();
 }
 
@@ -219,14 +221,14 @@ void RayTracer::Engine::loadShapePreviews()
     }
 }
 
-RayTracer::Engine::Engine()
+RayTracer::Engine::Engine(const std::string& configPath)
 {
     this->_graphic = std::make_unique<SFML>("Raytracer");
     this->_graphic->setRenderRightPadding(SCENE_SHAPES_BAR_WIDTH);
     this->loadShapePreviews();
 
     Parser parser;
-    Scene scene = parser.parseFile("config.config");
+    Scene scene = parser.parseFile(configPath);
 
     this->_camera = std::move(scene.camera);
 
@@ -320,20 +322,27 @@ bool RayTracer::Engine::isMouseOverShapePreview(Rect rect) const
 
 bool RayTracer::Engine::isMouseOverSceneShapesBar() const
 {
-    return this->_mouseX >= this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH && this->_mouseX <= static_cast<int>(this->_graphic->getWidth())
-        && this->_mouseY >= SHAPE_BAR_HEIGHT && this->_mouseY <= static_cast<int>(this->_graphic->getHeight());
+    return this->_mouseX >= this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH
+        && this->_mouseX <= static_cast<int>(this->_graphic->getWidth())
+        && this->_mouseY >= SHAPE_BAR_HEIGHT
+        && this->_mouseY <= static_cast<int>(this->_graphic->getHeight());
 }
 
-void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
+void RayTracer::Engine::handleEvent(RayTracer::Event &event)
+{
     if (event.type == Event::Type::TextEntered) {
         if (event.keyChar == 27) { // 27 = Escape but too lazy to add a constexpr
             this->_selectedShapePreviewIndex = -1;
             this->_creationPanel.reset();
-        } else
+        } else {
             this->_creationPanel->handleText(event.keyChar);
+        }
     }
-    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
-        this->_graphic->savePPM("test");
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P) {
+        std::string time = RayTracer::Utils::getTime();
+        this->_graphic->savePPM(time);
+        std::cout << "Scene saved as: " << time << " in the screenshots folder." << std::endl;
+    }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Delete)
         this->deleteSelectedSceneShape();
     if (event.type == RayTracer::Event::Type::KeyPressed) {
@@ -341,9 +350,8 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
         if (this->_camera->iskeypressed())
             this->_cameraMoving = true;
     }
-    if (event.type == RayTracer::Event::Type::KeyReleased) {
+    if (event.type == RayTracer::Event::Type::KeyReleased)
         this->_camera->inputreleased(event.key);
-    }
 
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Escape) {
         this->_selectedShapePreviewIndex = -1;
@@ -434,6 +442,7 @@ void RayTracer::Engine::display()
 {
     sf::Clock clock;
     const float frameTime = 1. / 60.;
+
     while (this->_graphic->isOpen()) {
         RayTracer::Event event;
 

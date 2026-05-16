@@ -8,6 +8,8 @@
 #include "Parser.hpp"
 #include "RayTracer/Color.hpp"
 #include <iostream>
+#include <sstream>
+#include <stdexcept>
 
 using namespace RayTracer;
 
@@ -41,10 +43,22 @@ Scene Parser::parseFile(const std::string& filename)
                 scene.shapeDefs.push_back(parseCylinder(cylinders[i]));
         }
 
+        if (primitives.exists("infinite_cylinders")) {
+            const libconfig::Setting& infinite_cylinders = primitives["infinite_cylinders"];
+            for (int i = 0; i < infinite_cylinders.getLength(); ++i)
+                scene.shapeDefs.push_back(parseInfiniteCylinder(infinite_cylinders[i]));
+        }
+
         if (primitives.exists("cones")) {
             const libconfig::Setting& cones = primitives["cones"];
             for (int i = 0; i < cones.getLength(); ++i)
                 scene.shapeDefs.push_back(parseCone(cones[i]));
+        }
+
+        if (primitives.exists("infinite_cones")) {
+            const libconfig::Setting& infiniteCones = primitives["infinite_cones"];
+            for (int i = 0; i < infiniteCones.getLength(); ++i)
+                scene.shapeDefs.push_back(parseInfiniteCone(infiniteCones[i]));
         }
 
         if (primitives.exists("torus")) {
@@ -60,9 +74,14 @@ Scene Parser::parseFile(const std::string& filename)
             scene.lights.push_back(parseAmbientLight(lights["ambient"]));
         }
         if (lights.exists("direct")) {
-            const libconfig::Setting& points = lights["direct"];
+            const libconfig::Setting& directs = lights["direct"];
+            for (int i = 0; i < directs.getLength(); ++i)
+                scene.lights.push_back(parseDirectLight(directs[i]));
+        }
+        if (lights.exists("point")) {
+            const libconfig::Setting& points = lights["point"];
             for (int i = 0; i < points.getLength(); ++i)
-                scene.lights.push_back(parseDirectLight(points[i]));
+                scene.lights.push_back(parsePointLight(points[i]));
         }
     }
 
@@ -90,7 +109,6 @@ std::unique_ptr<Camera> Parser::parseCamera(const libconfig::Setting& cameraSett
             aspectRatio = width / height;
     }
 
-    // std::cout << "Creating camera with: " << origin.x << ", " << origin.y << ", " << origin.z << std::endl;
     return std::make_unique<Camera>(origin, rotation, fov, aspectRatio);
 }
 
@@ -98,7 +116,6 @@ ShapeDef Parser::parseSphere(const libconfig::Setting& sphereSettings)
 {
     ShapeDef def;
     fillShapeParameters(sphereSettings, def, "plugins/libraytracer_shape_sphere.so");
-    // sphereSettings.lookupValue("radius", def.params.radius);
     return def;
 }
 
@@ -109,21 +126,31 @@ ShapeDef Parser::parsePlane(const libconfig::Setting& planeSettings)
     return def;
 }
 
+ShapeDef Parser::parseInfiniteCylinder(const libconfig::Setting& cylinderSettings)
+{
+    ShapeDef def;
+    fillShapeParameters(cylinderSettings, def, "plugins/libraytracer_shape_infinite_cylinder.so");
+    return def;
+}
+
 ShapeDef Parser::parseCylinder(const libconfig::Setting& cylinderSettings)
 {
     ShapeDef def;
     fillShapeParameters(cylinderSettings, def, "plugins/libraytracer_shape_cylinder.so");
-    // cylinderSettings.lookupValue("radius", def.params.radius);
-    // cylinderSettings.lookupValue("height", def.params.height);
+    return def;
+}
+
+ShapeDef Parser::parseInfiniteCone(const libconfig::Setting& coneSettings)
+{
+    ShapeDef def;
+    fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_infinite_cone.so");
     return def;
 }
 
 ShapeDef Parser::parseCone(const libconfig::Setting& coneSettings)
 {
     ShapeDef def;
-    fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_infinite_cone.so");
-    // coneSettings.lookupValue("radius", def.params.radius);
-    // coneSettings.lookupValue("height", def.params.height);
+    fillShapeParameters(coneSettings, def, "plugins/libraytracer_shape_cone.so");
     return def;
 }
 
@@ -131,9 +158,6 @@ ShapeDef Parser::parseTorus(const libconfig::Setting& torusSettings)
 {
     ShapeDef def;
     fillShapeParameters(torusSettings, def, "plugins/libraytracer_shape_torus.so");
-    // torusSettings.lookupValue("radius", def.params.radius);
-    // torusSettings.lookupValue("height", def.params.height);
-    // torusSettings.lookupValue("width", def.params.width);
     return def;
 }
 
@@ -172,8 +196,18 @@ Color Parser::setColor(const libconfig::Setting& settings)
     }
 
     if (settings.exists("material")) {
-        int materialType = PLAIN;
-        settings.lookupValue("material", materialType);
+        int materialType = RayTracer::MaterialType::PLAIN;
+        std::string materialTypeStr;
+
+        if (settings.lookupValue("material", materialTypeStr)) {
+            try {
+                materialType = this->_materialMap.at(materialTypeStr);
+            } catch (std::out_of_range()) {
+                materialType = RayTracer::MaterialType::PLAIN;
+            }
+        } else {
+            settings.lookupValue("material", materialType);
+        }
 
         switch (materialType) {
             case MIRROR:
@@ -185,7 +219,7 @@ Color Parser::setColor(const libconfig::Setting& settings)
             }
             case CUSTOM: {
                 std::string asset = "./assets/world.png";
-                settings.lookupValue("asset", asset);
+                settings.lookupValue("texture", asset);
                 material = Material::Custom(asset);
                 break;
             }
@@ -203,14 +237,14 @@ void Parser::fillShapeParameters(const libconfig::Setting& settings, ShapeDef& d
     def.path = path;
     def.params.origin = setPosition(settings);
 
-    if (settings.exists("axis_x"))
-        def.params.direction = setVector(settings["axis_x"], 1.0, 0.0, 0.0);
+    if (settings.exists("direction"))
+        def.params.direction = setVector(settings["direction"], 1.0, 0.0, 0.0);
 
-    if (settings.exists("axis_y"))
-        def.params.normal = setVector(settings["axis_y"], 0.0, 1.0, 0.0);
+    if (settings.exists("normal"))
+        def.params.normal = setVector(settings["normal"], 0.0, 1.0, 0.0);
 
-    if (settings.exists("axis_z"))
-        def.params.scale = setVector(settings["axis_z"], 1.0, 1.0, 1.0);
+    if (settings.exists("scale"))
+        def.params.scale = setVector(settings["scale"], 1.0, 1.0, 1.0);
 
     def.params.color = setColor(settings);
 }
@@ -234,4 +268,17 @@ std::unique_ptr<DirectLight> Parser::parseDirectLight(const libconfig::Setting& 
     lightSettings.lookupValue("radius", radius);
 
     return std::make_unique<DirectLight>(intensity, color, origin, radius);
+}
+
+std::unique_ptr<PointLight> Parser::parsePointLight(const libconfig::Setting& lightSettings)
+{
+    double intensity = 0.0;
+    lightSettings.lookupValue("intensity", intensity);
+    Color color = setColor(lightSettings);
+    Math::Point3D origin = setPosition(lightSettings);
+
+    double radius = 0.0;
+    lightSettings.lookupValue("radius", radius);
+
+    return std::make_unique<PointLight>(intensity, color, origin, radius);
 }

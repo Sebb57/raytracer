@@ -9,8 +9,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 find_package(SFML 2.5 COMPONENTS graphics window system REQUIRED)
-find_package(PkgConfig REQUIRED)
-pkg_check_modules(MAGICKXX REQUIRED IMPORTED_TARGET Magick++)
 
 set(COMPILE_FLAGS
     -Wall
@@ -50,6 +48,7 @@ set(RAYTRACER_SHAPE_TARGETS
     raytracer_shape_sphere
     raytracer_shape_plane
     raytracer_shape_infinite_cone
+    raytracer_shape_infinite_cylinder
     raytracer_shape_cone
     raytracer_shape_cylinder
     raytracer_shape_torus
@@ -65,10 +64,6 @@ target_compile_options(raytracer_shape_common PRIVATE
     ${COMPILE_FLAGS}
 )
 
-target_link_libraries(raytracer_shape_common PUBLIC
-    PkgConfig::MAGICKXX
-)
-
 add_library(raytracer_shape_sphere SHARED
     src/RayTracer/Shapes/Sphere.cpp
 )
@@ -79,6 +74,10 @@ add_library(raytracer_shape_plane SHARED
 
 add_library(raytracer_shape_infinite_cone SHARED
     src/RayTracer/Shapes/InfiniteCone.cpp
+)
+
+add_library(raytracer_shape_infinite_cylinder SHARED
+    src/RayTracer/Shapes/InfiniteCylinder.cpp
 )
 
 add_library(raytracer_shape_cone SHARED
