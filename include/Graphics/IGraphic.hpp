@@ -43,6 +43,7 @@ struct Event {
         Right,
         Up,
         Down,
+        Delete,
         Z,
         Q,
         D,

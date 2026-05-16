@@ -26,6 +26,8 @@ RayTracer::Event::Key convertKey(sf::Keyboard::Key key)
             return RayTracer::Event::Key::Up;
         case sf::Keyboard::Down:
             return RayTracer::Event::Key::Down;
+        case sf::Keyboard::Delete:
+            return RayTracer::Event::Key::Delete;
         case sf::Keyboard::Z:
             return RayTracer::Event::Key::Z;
         case sf::Keyboard::P:

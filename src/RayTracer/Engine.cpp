@@ -139,6 +139,24 @@ std::string RayTracer::Engine::buildSceneShapeLabel(const std::string& path) con
     return baseLabel + " (" + std::to_string(duplicateCount) + ")";
 }
 
+void RayTracer::Engine::deleteSelectedSceneShape()
+{
+    if (this->_selectedSceneShapeIndex >= this->_shapes.size())
+        return;
+
+    this->_shapes.erase(this->_shapes.begin() + this->_selectedSceneShapeIndex);
+    this->_sceneShapeLabels.erase(this->_sceneShapeLabels.begin() + this->_selectedSceneShapeIndex);
+
+    if (this->_selectedSceneShapeIndex >= this->_shapes.size())
+        this->_selectedSceneShapeIndex = this->_shapes.empty() ? -1 : this->_shapes.size() - 1;
+
+    const double visibleHeight = this->_graphic->getHeight() - SHAPE_BAR_HEIGHT;
+    const double maxOffset = std::max(0.0, sceneShapesBarContentHeight(this->_sceneShapeLabels.size()) - visibleHeight);
+
+    this->_sceneShapesBarScrollOffset = std::clamp(this->_sceneShapesBarScrollOffset, 0., maxOffset);
+    this->rebuildBVH();
+}
+
 void RayTracer::Engine::rebuildBVH()
 {
     std::unique_lock<std::shared_mutex> lock(this->_sceneMutex);
@@ -316,6 +334,8 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
     }
     if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::P)
         this->_graphic->savePPM("test");
+    if (event.type == RayTracer::Event::Type::KeyPressed && event.key == RayTracer::Event::Key::Delete)
+        this->deleteSelectedSceneShape();
     if (event.type == RayTracer::Event::Type::KeyPressed) {
         this->_camera->inputpressed(event.key);
         if (this->_camera->iskeypressed())
@@ -348,6 +368,19 @@ void RayTracer::Engine::handleEvent(RayTracer::Event &event) {
             this->_selectedShapePreviewIndex = i;
             this->_creationPanel = std::make_unique<CreationPanel>(this->_shapePreviews[i], this->_graphic->getWidth() - SCENE_SHAPES_BAR_WIDTH);
             break;
+        }
+        if (this->isMouseOverSceneShapesBar()) {
+            this->_selectedSceneShapeIndex = -1;
+            for (std::size_t i = 0; i < this->_sceneShapeLabels.size(); i++) {
+                const Rect rect = sceneShapeLabelRectFromIndex(this->_graphic->getWidth(), i, this->_sceneShapesBarScrollOffset);
+
+                if (rect.y + rect.h < SHAPE_BAR_HEIGHT || rect.y > this->_graphic->getHeight())
+                    continue;
+                if (!this->isMouseOverShapePreview(rect))
+                    continue;
+                this->_selectedSceneShapeIndex = i;
+                break;
+            }
         }
         if (this->_creationPanel && this->_creationPanel->handleClick(this->_mouseX, this->_mouseY, *this))
             return;
@@ -391,6 +424,8 @@ void RayTracer::Engine::drawSceneShapesBar()
 
         if (rect.y + rect.h < barTop || rect.y > barTop + barHeight)
             continue;
+        if (this->_selectedSceneShapeIndex == i)
+            this->_graphic->drawRectangle({rect.x - 4, rect.y - 2, rect.w - 2, rect.h - 2}, {170, 170, 170, 255});
         this->_graphic->drawText(this->_sceneShapeLabels[i], rect.x, rect.y, 14, {0, 0, 0, 255});
     }
 }

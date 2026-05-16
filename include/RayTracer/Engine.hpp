@@ -47,11 +47,13 @@ class Engine {
     int _mouseX = 0;
     int _mouseY = 0;
     std::size_t _selectedShapePreviewIndex = -1;
+    std::size_t _selectedSceneShapeIndex = -1;
     std::unique_ptr<CreationPanel> _creationPanel;
 
     DynamicLibrary& loadShapeLibrary(const std::string& path);
     std::unique_ptr<IShape> instantiateShape(const std::string& path, const ShapeParameters& parameters);
     std::string buildSceneShapeLabel(const std::string& path) const;
+    void deleteSelectedSceneShape();
     void rebuildBVH();
     void syncBVHTransforms();
     void loadShapePreviews();
