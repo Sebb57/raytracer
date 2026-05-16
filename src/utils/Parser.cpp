@@ -10,13 +10,36 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <filesystem>
 
 using namespace RayTracer;
+
+namespace {
+
+std::vector<std::string> getPluginShapeNames()
+{
+    const std::string path = "./plugins";
+    std::vector<std::string> files;
+    std::string currentName;
+
+    for (const auto& entry : std::filesystem::directory_iterator(path)) {
+        if (entry.is_regular_file()) {
+            currentName = entry.path().filename().string();
+            currentName.resize(currentName.length() - 3);
+            currentName.erase(0, 19);
+            files.push_back(currentName);
+        }
+    }
+    return files;
+}
+
+}
 
 Scene Parser::parseFile(const std::string& filename)
 {
     Scene scene;
     this->_config.readFile(filename.c_str());
+    static const std::vector<std::string> files = getPluginShapeNames();
 
     if (this->_config.exists("camera")) {
         scene.camera = parseCamera(this->_config.lookup("camera"));
@@ -25,53 +48,15 @@ Scene Parser::parseFile(const std::string& filename)
     if (this->_config.exists("primitives")){
         const libconfig::Setting& primitives = this->_config.lookup("primitives");
 
-        if (primitives.exists("spheres")) {
-            const libconfig::Setting& spheres = primitives["spheres"];
-            for (int i = 0; i < spheres.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(spheres[i], "sphere"));
+        for (auto& str : files) {
+            std::cout << str << std::endl;
+            
+            if (primitives.exists(str + "s")) {
+                const libconfig::Setting& shape = primitives[str + "s"];
+                for (int i = 0; i < shape.getLength(); ++i)
+                    scene.shapeDefs.push_back(parseShape(shape[i], str));
+            }
         }
-
-        if (primitives.exists("planes")) {
-            const libconfig::Setting& planes = primitives["planes"];
-            for (int i = 0; i < planes.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(planes[i], "plane"));
-        }
-
-        if (primitives.exists("cylinders")) {
-            const libconfig::Setting& cylinders = primitives["cylinders"];
-            for (int i = 0; i < cylinders.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(cylinders[i], "cylinder"));
-        }
-
-        if (primitives.exists("infinite_cylinders")) {
-            const libconfig::Setting& infinite_cylinders = primitives["infinite_cylinders"];
-            for (int i = 0; i < infinite_cylinders.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(infinite_cylinders[i], "infinite_cylinder"));
-        }
-
-        if (primitives.exists("cones")) {
-            const libconfig::Setting& cones = primitives["cones"];
-            for (int i = 0; i < cones.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(cones[i], "cone"));
-        }
-
-        if (primitives.exists("infinite_cones")) {
-            const libconfig::Setting& infiniteCones = primitives["infinite_cones"];
-            for (int i = 0; i < infiniteCones.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(infiniteCones[i], "infinite_cone"));
-        }
-
-        if (primitives.exists("torus")) {
-            const libconfig::Setting& torus = primitives["torus"];
-            for (int i = 0; i < torus.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(torus[i], "torus"));
-        }
-
-        if (primitives.exists("tanglecubes")) {
-            const libconfig::Setting& tanglecube = primitives["tanglecubes"];
-            for (int i = 0; i < tanglecube.getLength(); ++i)
-                scene.shapeDefs.push_back(parseShape(tanglecube[i], "tanglecube"));
-        }       
     }
 
     if (this->_config.exists("lights")){
